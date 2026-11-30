@@ -17,6 +17,7 @@ import (
 	snapshot1 "github.com/kubernetes-csi/external-snapshotter/client/v8/apis/volumesnapshot/v1"
 	"github.com/sassoftware/sas-ggdk/pkg/pointer"
 	"github.com/sassoftware/wbctl/internal/constants"
+	"github.com/sassoftware/wbctl/internal/i18n"
 	"github.com/sassoftware/wbctl/internal/timeutil"
 	"github.com/sassoftware/wbctl/internal/types"
 	corev1 "k8s.io/api/core/v1"
@@ -41,17 +42,22 @@ func AppendConflictDetails(
 	resource types.Conflict,
 ) {
 	AppendTabbedString(w, func(w io.Writer) {
-		_, _ = fmt.Fprintf(w, "ID:\t%s\n", resource.ID)
-		_, _ = fmt.Fprintf(w, "Controller ID:\t%s\n", resource.ControllerID)
-		_, _ = fmt.Fprintf(w, "Name:\t%s\n", resource.Name)
-		_, _ = fmt.Fprintf(w, "Type:\t%s\n", resource.Type)
-		_, _ = fmt.Fprintf(w, "Conflict ID:\t%s\n", resource.ConflictID)
-		_, _ = fmt.Fprintf(w, "Conflict Controller ID:\t%s\n", resource.ConflictControllerID)
-		_, _ = fmt.Fprintf(w, "Conflict Name:\t%s\n", resource.ConflictName)
-		_, _ = fmt.Fprintf(w, "Conflict Type:\t%s\n", resource.ConflictType)
-		_, _ = fmt.Fprintf(w, "Workspace ID:\t%s\n", resource.WorkspaceID)
-		_, _ = fmt.Fprintf(w, "Workspace Controller ID:\t%s\n", resource.WorkspaceControllerID)
-		_, _ = fmt.Fprintf(w, "Workspace Name:\t%s\n", resource.WorkspaceName)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelID), resource.ID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelControllerID), resource.ControllerID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelType), resource.Type)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelConflictID), resource.ConflictID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelConflictControllerID), resource.ConflictControllerID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelConflictName), resource.ConflictName)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelConflictType), resource.ConflictType)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelWorkspaceID), resource.WorkspaceID)
+		_, _ = fmt.Fprintf(
+			w,
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelWorkspaceControllerID),
+			resource.WorkspaceControllerID,
+		)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelWorkspaceName), resource.WorkspaceName)
 	})
 }
 
@@ -70,62 +76,80 @@ func AppendContainerStatuses(
 	for _, status := range containerStatuses {
 		AppendTabbedString(w, func(w io.Writer) {
 			_, _ = w.Write([]byte("    " + status.Name + ":\n"))
-			_, _ = fmt.Fprintf(w, "      Image:\t%s\n", status.Image)
-			_, _ = fmt.Fprintf(w, "      Ready:\t%t\n", status.Ready)
-			_, _ = fmt.Fprintf(w, "      Started:\t%t\n", pointer.UnPtr(status.Started))
-			_, _ = fmt.Fprintf(w, "      Restart Count:\t%d\n", status.RestartCount)
-			_, _ = fmt.Fprintf(w, "      State:\t%s\n", formatStateName(status.State))
+			_, _ = fmt.Fprintf(w, "      %s:\t%s\n", i18n.Format(i18n.DescribeLabelImage), status.Image)
+			_, _ = fmt.Fprintf(w, "      %s:\t%t\n", i18n.Format(i18n.DescribeLabelReady), status.Ready)
+			_, _ = fmt.Fprintf(w, "      %s:\t%t\n", i18n.Format(i18n.DescribeLabelStarted), pointer.UnPtr(status.Started))
+			_, _ = fmt.Fprintf(w, "      %s:\t%d\n", i18n.Format(i18n.DescribeLabelRestartCount), status.RestartCount)
+			_, _ = fmt.Fprintf(w, "      %s:\t%s\n", i18n.Format(i18n.DescribeLabelState), formatStateName(status.State))
 		})
 		AppendTabbedString(w, func(w io.Writer) {
 			switch {
 			case status.State.Waiting != nil:
-				writeIfNotEmptyf(w, "        Reason:\t%s\n", status.State.Waiting.Reason)
-				writeIfNotEmptyf(w, "        Message:\t%s\n", status.State.Waiting.Message)
+				writeIfNotEmptyf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelReason), status.State.Waiting.Reason)
+				writeIfNotEmptyf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelMessage), status.State.Waiting.Message)
 			case status.State.Terminated != nil:
-				writeIfNotEmptyf(w, "        Reason:\t%s\n", status.State.Terminated.Reason)
-				writeIfNotEmptyf(w, "        Message:\t%s\n", status.State.Terminated.Message)
-				writeIfNotEmptyf(w, "        Exit Code:\t%d\n", status.State.Terminated.ExitCode)
+				writeIfNotEmptyf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelReason), status.State.Terminated.Reason)
+				writeIfNotEmptyf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelMessage), status.State.Terminated.Message)
+				writeIfNotEmptyf(w, "        %s:\t%d\n", i18n.Format(i18n.DescribeLabelExitCode), status.State.Terminated.ExitCode)
 				writeIfNotEmptyf(
 					w,
-					"        Started At:\t%s\n",
+					"        %s:\t%s\n",
+					i18n.Format(i18n.DescribeLabelStartedAt),
 					metaTimePtrToString(&status.State.Terminated.StartedAt),
 				)
 				writeIfNotEmptyf(
 					w,
-					"        Finished At:\t%s\n",
+					"        %s:\t%s\n",
+					i18n.Format(i18n.DescribeLabelFinishedAt),
 					metaTimePtrToString(&status.State.Terminated.FinishedAt),
 				)
 			case status.State.Running != nil:
 				_, _ = fmt.Fprintf(
 					w,
-					"        Started At:\t%s\n",
+					"        %s:\t%s\n",
+					i18n.Format(i18n.DescribeLabelStartedAt),
 					status.State.Running.StartedAt.Format(time.RFC3339Nano),
 				)
 			}
 		})
 		if status.Resources != nil && len(status.Resources.Limits) > 0 {
 			AppendTabbedString(w, func(w io.Writer) {
-				_, _ = w.Write([]byte("      Limits:\n"))
-				writeIfNotEmptyf(w, "        CPU:\t%s\n", status.Resources.Limits.Cpu().String())
-				writeIfNotEmptyf(w, "        Memory:\t%s\n", status.Resources.Limits.Memory().String())
+				_, _ = fmt.Fprintf(w, "      %s:\n", i18n.Format(i18n.DescribeLabelLimits))
+				writeIfNotEmptyf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelCPU), status.Resources.Limits.Cpu().String())
+				writeIfNotEmptyf(
+					w,
+					"        %s:\t%s\n",
+					i18n.Format(i18n.DescribeLabelMemory),
+					status.Resources.Limits.Memory().String(),
+				)
 			})
 		}
 		if status.Resources != nil && len(status.Resources.Requests) > 0 {
 			AppendTabbedString(w, func(w io.Writer) {
-				_, _ = w.Write([]byte("      Requests:\n"))
-				writeIfNotEmptyf(w, "        CPU:\t%s\n", status.Resources.Requests.Cpu().String())
-				writeIfNotEmptyf(w, "        Memory:\t%s\n", status.Resources.Requests.Memory().String())
+				_, _ = fmt.Fprintf(w, "      %s:\n", i18n.Format(i18n.DescribeLabelRequests))
+				writeIfNotEmptyf(
+					w,
+					"        %s:\t%s\n",
+					i18n.Format(i18n.DescribeLabelCPU),
+					status.Resources.Requests.Cpu().String(),
+				)
+				writeIfNotEmptyf(
+					w,
+					"        %s:\t%s\n",
+					i18n.Format(i18n.DescribeLabelMemory),
+					status.Resources.Requests.Memory().String(),
+				)
 			})
 		}
 		if len(status.AllocatedResources) > 0 {
 			AppendTabbedString(w, func(w io.Writer) {
-				_, _ = w.Write([]byte("      Allocated:\n"))
-				writeIfNotEmptyf(w, "        CPU:\t%s\n", status.AllocatedResources.Cpu())
-				writeIfNotEmptyf(w, "        Memory:\t%s\n", status.AllocatedResources.Memory())
+				_, _ = fmt.Fprintf(w, "      %s:\n", i18n.Format(i18n.DescribeLabelAllocated))
+				writeIfNotEmptyf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelCPU), status.AllocatedResources.Cpu())
+				writeIfNotEmptyf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelMemory), status.AllocatedResources.Memory())
 			})
 		}
 		if len(status.VolumeMounts) > 0 {
-			_, _ = w.Write([]byte("      Volume Mounts:\n"))
+			_, _ = fmt.Fprintf(w, "      %s:\n", i18n.Format(i18n.DescribeLabelVolumeMounts))
 			mounts := []string{}
 			for _, mount := range status.VolumeMounts {
 				perms := ""
@@ -138,16 +162,16 @@ func AppendContainerStatuses(
 			_, _ = w.Write([]byte(strings.Join(mounts, "\n") + "\n"))
 		}
 		if status.User != nil && status.User.Linux != nil {
-			_, _ = w.Write([]byte("      Linux User:\n"))
+			_, _ = fmt.Fprintf(w, "      %s:\n", i18n.Format(i18n.DescribeLabelLinuxUser))
 			AppendTabbedString(w, func(w io.Writer) {
-				_, _ = fmt.Fprintf(w, "        UID:\t%d\n", status.User.Linux.UID)
-				_, _ = fmt.Fprintf(w, "        GID:\t%d\n", status.User.Linux.GID)
+				_, _ = fmt.Fprintf(w, "        %s:\t%d\n", i18n.Format(i18n.DescribeLabelUID), status.User.Linux.UID)
+				_, _ = fmt.Fprintf(w, "        %s:\t%d\n", i18n.Format(i18n.DescribeLabelGID), status.User.Linux.GID)
 				if len(status.User.Linux.SupplementalGroups) > 0 {
 					gids := make([]string, 0, len(status.User.Linux.SupplementalGroups))
 					for _, gid := range status.User.Linux.SupplementalGroups {
 						gids = append(gids, strconv.FormatInt(gid, 10))
 					}
-					_, _ = fmt.Fprintf(w, "        Additional GIDs:\t%s\n", strings.Join(gids, ", "))
+					_, _ = fmt.Fprintf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelAdditionalGIDs), strings.Join(gids, ", "))
 				}
 			})
 		}
@@ -161,23 +185,25 @@ func AppendDataplaneDetails(
 	resource types.Dataplane,
 ) {
 	AppendTabbedString(w, func(w io.Writer) {
-		_, _ = fmt.Fprintf(w, "ID:\t%s\n", resource.ID)
-		_, _ = fmt.Fprintf(w, "Name:\t%s\n", resource.Name)
-		writeIfNotEmptyf(w, "Description:\t%s\n", resource.Description)
-		_, _ = fmt.Fprintf(w, "Created By:\t%s\n", resource.CreatedBy)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelID), resource.ID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelDescription), resource.Description)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelCreatedBy), resource.CreatedBy)
 		_, _ = fmt.Fprintf(
 			w,
-			"Created At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelCreatedAt),
 			TimePtrToStringWithAge(resource.CreatedAt),
 		)
 		_, _ = fmt.Fprintf(
 			w,
-			"Modified At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelModifiedAt),
 			TimePtrToStringWithAge(resource.ModifiedAt),
 		)
-		_, _ = fmt.Fprintf(w, "State:\t%s\n", resource.State)
-		writeIfNotEmptyf(w, "Spec:\t%s\n", specAsString(resource.Spec))
-		writeIfNotEmptyf(w, "Message:\t%s\n", resource.Message)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelState), resource.State)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelSpec), specAsString(resource.Spec))
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelMessage), resource.Message)
 	})
 }
 
@@ -188,7 +214,7 @@ func AppendEnvDetails(
 	env map[string]string,
 ) {
 	if len(env) > 0 {
-		_, _ = w.Write([]byte("Environment:\n"))
+		_, _ = fmt.Fprintf(w, "%s:\n", i18n.Format(i18n.DescribeLabelEnvironment))
 		keys := make([]string, 0, len(env))
 		for k := range env {
 			keys = append(keys, k)
@@ -209,16 +235,17 @@ func AppendImageBuildDetails(
 	resource types.ImageBuild,
 ) {
 	AppendTabbedString(w, func(w io.Writer) {
-		_, _ = fmt.Fprintf(w, "ID:\t%s\n", resource.ID)
-		_, _ = fmt.Fprintf(w, "Controller ID:\t%s\n", resource.ControllerID)
-		_, _ = fmt.Fprintf(w, "Name:\t%s\n", resource.Name)
-		_, _ = fmt.Fprintf(w, "Created By:\t%s\n", resource.CreatedBy)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelID), resource.ID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelControllerID), resource.ControllerID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelCreatedBy), resource.CreatedBy)
 		_, _ = fmt.Fprintf(
 			w,
-			"Created At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelCreatedAt),
 			TimePtrToStringWithAge(resource.CreatedAt),
 		)
-		_, _ = fmt.Fprintf(w, "Image ID:\t%s\n", resource.ImageID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelImageID), resource.ImageID)
 	})
 }
 
@@ -233,28 +260,30 @@ func AppendImageDetails(
 		image += ":" + resource.ImageTag
 	}
 	AppendTabbedString(w, func(w io.Writer) {
-		_, _ = fmt.Fprintf(w, "ID:\t%s\n", resource.ID)
-		_, _ = fmt.Fprintf(w, "Controller ID:\t%s\n", resource.ControllerID)
-		_, _ = fmt.Fprintf(w, "Name:\t%s\n", resource.Name)
-		writeIfNotEmptyf(w, "Description:\t%s\n", resource.Description)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelID), resource.ID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelControllerID), resource.ControllerID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelDescription), resource.Description)
 		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(
 			w,
-			"Created At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelCreatedAt),
 			TimePtrToStringWithAge(resource.CreatedAt),
 		)
 		_, _ = fmt.Fprintf(
 			w,
-			"Modified At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelModifiedAt),
 			TimePtrToStringWithAge(resource.ModifiedAt),
 		)
-		_, _ = fmt.Fprintf(w, "Image:\t%s\n", image)
-		writeIfNotEmptyf(w, "Context:\t%s\n", resource.Context)
-		writeIfNotEmptyf(w, "Spec:\t%s\n", specAsString(resource.Spec))
-		writeIfNotEmptyf(w, "SubPath:\t%s\n", resource.SubPath)
-		writeIfNotEmptyf(w, "Latest Image Build ID:\t%s\n", resource.LatestImageBuildID)
-		writeIfNotEmptyf(w, "State\t%s\n", resource.CurrentState)
-		writeIfNotEmptyf(w, "Message\t%s\n", resource.Message)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelImage), image)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelContext), resource.Context)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelSpec), specAsString(resource.Spec))
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelSubPath), resource.SubPath)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelLatestImageBuildID), resource.LatestImageBuildID)
+		writeIfNotEmptyf(w, "%s\t%s\n", i18n.Format(i18n.DescribeLabelState), resource.CurrentState)
+		writeIfNotEmptyf(w, "%s\t%s\n", i18n.Format(i18n.DescribeLabelMessage), resource.Message)
 	})
 }
 
@@ -265,34 +294,42 @@ func AppendJobDetails(
 	resource types.Job,
 ) {
 	AppendTabbedString(w, func(w io.Writer) {
-		_, _ = fmt.Fprintf(w, "ID:\t%s\n", resource.ID)
-		_, _ = fmt.Fprintf(w, "Name:\t%s\n", resource.Name)
-		writeIfNotEmptyf(w, "Description:\t%s\n", resource.Description)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelID), resource.ID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelDescription), resource.Description)
 		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(
 			w,
-			"Created At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelCreatedAt),
 			TimePtrToStringWithAge(resource.CreatedAt),
 		)
 		_, _ = fmt.Fprintf(
 			w,
-			"Modified At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelModifiedAt),
 			TimePtrToStringWithAge(resource.ModifiedAt),
 		)
 		if resource.MostRecentJobSubmissionAt != nil {
 			writeIfNotEmptyf(
 				w,
-				"Most Recent Job Run At:\t%s\n",
+				"%s:\t%s\n",
+				i18n.Format(i18n.DescribeLabelMostRecentJobRunAt),
 				resource.MostRecentJobSubmissionAt.Format(time.RFC3339Nano),
 			)
 		}
-		writeIfNotEmptyf(w, "Most Recent Job Run ID:\t%s\n", resource.MostRecentJobSubmissionID)
-		_, _ = fmt.Fprintf(w, "Nodepool:\t%s\n", resource.Nodepool)
-		writeIfNotEmptyf(w, "Application:\t%s\n", resource.ApplicationID)
-		writeIfNotEmptyf(w, "Context:\t%s\n", resource.Context)
-		writeIfNotEmptyf(w, "Spec:\t%s\n", specAsString(resource.Spec))
-		writeIfNotEmptyf(w, "SubPath:\t%s\n", resource.SubPath)
-		writeIfNotEmptyf(w, "Schedule:\t%s\n", resource.Schedule)
+		writeIfNotEmptyf(
+			w,
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelMostRecentJobRunID),
+			resource.MostRecentJobSubmissionID,
+		)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelNodepool), resource.Nodepool)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelApplication), resource.ApplicationID)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelContext), resource.Context)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelSpec), specAsString(resource.Spec))
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelSubPath), resource.SubPath)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelSchedule), resource.Schedule)
 	})
 }
 
@@ -303,42 +340,46 @@ func AppendJobSubmissionDetails(
 	resource types.JobSubmission,
 ) {
 	AppendTabbedString(w, func(w io.Writer) {
-		_, _ = fmt.Fprintf(w, "ID:\t%s\n", resource.ID)
-		_, _ = fmt.Fprintf(w, "Controller ID:\t%s\n", resource.ControllerID)
-		_, _ = fmt.Fprintf(w, "Job Name:\t%s\n", resource.JobName)
-		_, _ = fmt.Fprintf(w, "Job ID:\t%s\n", resource.JobID)
-		_, _ = fmt.Fprintf(w, "URL:\t%s\n", resource.URL)
-		_, _ = fmt.Fprintf(w, "Log URL:\t%s\n", resource.LogURL)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelID), resource.ID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelControllerID), resource.ControllerID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelJobName), resource.JobName)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelJobID), resource.JobID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelURL), resource.URL)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelLogURL), resource.LogURL)
 		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(
 			w,
-			"Created At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelCreatedAt),
 			TimePtrToStringWithAge(resource.CreatedAt),
 		)
 		_, _ = fmt.Fprintf(
 			w,
-			"Modified At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelModifiedAt),
 			TimePtrToStringWithAge(resource.ModifiedAt),
 		)
 		if resource.CanceledAt != nil {
 			_, _ = fmt.Fprintf(
 				w,
-				"Canceled At:\t%s\n",
+				"%s:\t%s\n",
+				i18n.Format(i18n.DescribeLabelCanceledAt),
 				TimePtrToStringWithAge(resource.CanceledAt),
 			)
 		}
 		if resource.CompletedAt != nil {
 			_, _ = fmt.Fprintf(
 				w,
-				"Completed At:\t%s\n",
+				"%s:\t%s\n",
+				i18n.Format(i18n.DescribeLabelCompletedAt),
 				TimePtrToStringWithAge(resource.CompletedAt),
 			)
 		}
-		_, _ = fmt.Fprintf(w, "Runtime:\t%f\n", resource.Runtime)
-		writeIfNotEmptyf(w, "Nodepool:\t%s\n", resource.Nodepool)
-		_, _ = fmt.Fprintf(w, "Scheduled:\t%t\n", resource.Scheduled)
-		_, _ = fmt.Fprintf(w, "State:\t%s\n", resource.CurrentState)
-		writeIfNotEmptyf(w, "Message:\t%s\n", resource.Message)
+		_, _ = fmt.Fprintf(w, "%s:\t%f\n", i18n.Format(i18n.DescribeLabelRuntime), resource.Runtime)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelNodepool), resource.Nodepool)
+		_, _ = fmt.Fprintf(w, "%s:\t%t\n", i18n.Format(i18n.DescribeLabelScheduled), resource.Scheduled)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelState), resource.CurrentState)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelMessage), resource.Message)
 	})
 }
 
@@ -352,7 +393,7 @@ func AppendLabelDetails(
 		return
 	}
 	AppendTabbedString(w, func(w io.Writer) {
-		_, _ = fmt.Fprintf(w, "Labels:\n")
+		_, _ = fmt.Fprintf(w, "%s:\n", i18n.Format(i18n.DescribeLabelLabels))
 		keys := make([]string, 0, len(labels))
 		for k := range labels {
 			keys = append(keys, k)
@@ -373,27 +414,34 @@ func AppendPodStatusDetails(
 	if len(podStatuses) > 0 {
 		for _, ps := range podStatuses {
 			AppendTabbedString(w, func(w io.Writer) {
-				writeIfNotEmptyf(w, "Pod %s:\n", ps.Name)
-				writeIfNotEmptyf(w, "  Phase:\t%s\n", string(ps.Status.Phase))
-				if ps.Deleted {
-					_, _ = w.Write([]byte("  Deleted:\ttrue\n"))
+				if ps.Name != "" {
+					podHeading := i18n.Format(i18n.DescribePodHeading, i18n.A{constants.I18nArgKeyName: ps.Name})
+					_, _ = fmt.Fprintf(w, "%s:\n", podHeading)
 				}
-				writeIfNotEmptyf(w, "  Message:\t%s\n", ps.Status.Message)
-				writeIfNotEmptyf(w, "  Reason:\t%s\n", ps.Status.Reason)
-				writeIfNotEmptyf(w, "  Nominated node:\t%s\n", ps.Status.NominatedNodeName)
-				writeIfNotEmptyf(w, "  IPs:\t%s\n", formatIPs(ps.Status.PodIP, ps.Status.PodIPs))
+				writeIfNotEmptyf(w, "  %s:\t%s\n", i18n.Format(i18n.DescribeLabelPhase), string(ps.Status.Phase))
+				if ps.Deleted {
+					_, _ = fmt.Fprintf(w, "  %s:\ttrue\n", i18n.Format(i18n.DescribeLabelDeleted))
+				}
+				writeIfNotEmptyf(w, "  %s:\t%s\n", i18n.Format(i18n.DescribeLabelMessage), ps.Status.Message)
+				writeIfNotEmptyf(w, "  %s:\t%s\n", i18n.Format(i18n.DescribeLabelReason), ps.Status.Reason)
+				writeIfNotEmptyf(w, "  %s:\t%s\n", i18n.Format(i18n.DescribeLabelNominatedNode), ps.Status.NominatedNodeName)
+				writeIfNotEmptyf(w, "  %s:\t%s\n", i18n.Format(i18n.DescribeLabelIPs), formatIPs(ps.Status.PodIP, ps.Status.PodIPs))
 			})
 			AppendTabbedString(w, func(w io.Writer) {
 				if len(ps.Status.Conditions) > 0 {
-					_, _ = w.Write([]byte("  Conditions:\n"))
+					_, _ = fmt.Fprintf(w, "  %s:\n", i18n.Format(i18n.DescribeLabelConditions))
 					for _, cond := range ps.Status.Conditions {
 						_, _ = fmt.Fprintf(w, "    %s\t%s\n", cond.Type, cond.Status)
 					}
 				}
 			})
-			AppendContainerStatuses(w, "Init Containers:", ps.Status.InitContainerStatuses)
-			AppendContainerStatuses(w, "Containers:", ps.Status.ContainerStatuses)
-			AppendContainerStatuses(w, "Ephemeral Containers:", ps.Status.EphemeralContainerStatuses)
+			AppendContainerStatuses(w, i18n.Format(i18n.DescribeLabelInitContainers)+":", ps.Status.InitContainerStatuses)
+			AppendContainerStatuses(w, i18n.Format(i18n.DescribeLabelContainers)+":", ps.Status.ContainerStatuses)
+			AppendContainerStatuses(
+				w,
+				i18n.Format(i18n.DescribeLabelEphemeralContainers)+":",
+				ps.Status.EphemeralContainerStatuses,
+			)
 		}
 	}
 }
@@ -407,7 +455,7 @@ func AppendPropertiesDetails(
 	if len(properties) == 0 {
 		return
 	}
-	_, _ = w.Write([]byte(constants.DescribeLabelProperties + ":\n"))
+	_, _ = fmt.Fprintf(w, "%s:\n", i18n.Format(i18n.DescribeLabelProperties))
 	AppendTabbedString(w, func(w io.Writer) {
 		keys := make([]string, 0, len(properties))
 		for k := range properties {
@@ -427,7 +475,7 @@ func AppendRolesDetails(
 	roles []types.Role,
 ) {
 	if len(roles) > 0 {
-		_, _ = w.Write([]byte(constants.DescribeLabelRoles + ":\n"))
+		_, _ = fmt.Fprintf(w, "%s:\n", i18n.Format(i18n.DescribeLabelRoles))
 		AppendTabbedString(w, func(w io.Writer) {
 			slices.SortFunc(roles, func(a, b types.Role) int {
 				return strings.Compare(a.Name, b.Name)
@@ -452,13 +500,13 @@ func AppendServiceRequestDetails(
 			AppendTabbedString(w, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "  %d:\n", i)
 				if svc.ID != "" {
-					_, _ = fmt.Fprintf(w, "    ID:\t%s\n", svc.ID)
+					_, _ = fmt.Fprintf(w, "    %s:\t%s\n", i18n.Format(i18n.DescribeLabelID), svc.ID)
 				}
 				if svc.Image != "" {
-					_, _ = fmt.Fprintf(w, "    Image:\t%s\n", svc.Image)
+					_, _ = fmt.Fprintf(w, "    %s:\t%s\n", i18n.Format(i18n.DescribeLabelImage), svc.Image)
 				}
 				if len(svc.Env) > 0 {
-					_, _ = fmt.Fprint(w, "    Environment:\n")
+					_, _ = fmt.Fprintf(w, "    %s:\n", i18n.Format(i18n.DescribeLabelEnvironment))
 					for k, v := range svc.Env {
 						_, _ = fmt.Fprintf(w, "      %s:\t%s\n", k, v)
 					}
@@ -475,7 +523,7 @@ func AppendMetadataDetails(
 	settings map[string]any,
 ) {
 	if len(settings) > 0 {
-		_, _ = w.Write([]byte(constants.DescribeLabelMetadata + ":\n"))
+		_, _ = fmt.Fprintf(w, "%s:\n", i18n.Format(i18n.DescribeLabelMetadata))
 		AppendTabbedString(w, func(w io.Writer) {
 			keys := make([]string, 0, len(settings))
 			for k := range settings {
@@ -496,22 +544,24 @@ func AppendSnapshotDetails(
 	resource types.Snapshot,
 ) {
 	AppendTabbedString(w, func(w io.Writer) {
-		_, _ = fmt.Fprintf(w, "ID:\t%s\n", resource.ID)
-		_, _ = fmt.Fprintf(w, "Controller ID:\t%s\n", resource.ControllerID)
-		_, _ = fmt.Fprintf(w, "Name:\t%s\n", resource.Name)
-		_, _ = fmt.Fprintf(w, "Description:\t%s\n", resource.Description)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelID), resource.ID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelControllerID), resource.ControllerID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelDescription), resource.Description)
 		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(w,
-			"Created At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelCreatedAt),
 			TimePtrToStringWithAge(resource.CreatedAt),
 		)
 		_, _ = fmt.Fprintf(
 			w,
-			"Modified At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelModifiedAt),
 			TimePtrToStringWithAge(resource.ModifiedAt),
 		)
-		writeIfNotEmptyf(w, "Spec:\t%s\n", snapshotSpecAsString(resource.Spec))
-		writeIfNotEmptyf(w, "Message:\t%s\n", resource.Message)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelSpec), snapshotSpecAsString(resource.Spec))
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelMessage), resource.Message)
 	})
 }
 
@@ -530,9 +580,19 @@ func AppendStorageSpecDetails(
 		accessModes = append(accessModes, string(mode))
 	}
 	AppendTabbedString(w, func(w io.Writer) {
-		writeIfNotEmptyf(w, prefix+"Access Modes:\t%s\n", strings.Join(accessModes, ", "))
-		writeIfNotEmptyf(w, prefix+"Storage Class:\t%s\n", pointer.UnPtr(spec.StorageClassName))
-		writeIfNotEmptyf(w, prefix+"Size:\t%s\n", spec.Resources.Requests.Storage().String())
+		writeIfNotEmptyf(w, prefix+"%s:\t%s\n", i18n.Format(i18n.DescribeLabelAccessModes), strings.Join(accessModes, ", "))
+		writeIfNotEmptyf(
+			w,
+			prefix+"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelStorageClass),
+			pointer.UnPtr(spec.StorageClassName),
+		)
+		writeIfNotEmptyf(
+			w,
+			prefix+"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelSize),
+			spec.Resources.Requests.Storage().String(),
+		)
 	})
 }
 
@@ -560,15 +620,16 @@ func AppendUserDetails(
 	user types.Auth0User,
 ) {
 	AppendTabbedString(w, func(w io.Writer) {
-		_, _ = fmt.Fprintf(w, "ID:\t%s\n", user.ID)
-		_, _ = fmt.Fprintf(w, "Database ID:\t%s\n", user.DatabaseID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelID), user.ID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelDatabaseID), user.DatabaseID)
 		_, _ = fmt.Fprintf(
 			w,
-			"Created At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelCreatedAt),
 			TimePtrToStringWithAge(&user.CreationTimeStamp),
 		)
-		_, _ = fmt.Fprintf(w, "Username:\t%s\n", user.Name)
-		_, _ = fmt.Fprintf(w, "Email:\t%s\n", user.Email)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelUsername), user.Name)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelEmail), user.Email)
 	})
 }
 
@@ -578,30 +639,38 @@ func AppendVolumeDetails(
 	w io.Writer,
 	volumeStatus *types.VolumeStatus,
 ) {
-	_, _ = w.Write([]byte("Volume Status:\n"))
+	_, _ = fmt.Fprintf(w, "%s:\n", i18n.Format(i18n.DescribeLabelVolumeStatus))
 	AppendTabbedString(w, func(w io.Writer) {
 		if volumeStatus != nil {
-			_, _ = fmt.Fprintf(w, "  Ready To Use:\t%v\n", pointer.UnPtr(volumeStatus.Status.ReadyToUse))
 			_, _ = fmt.Fprintf(
 				w,
-				"  Restore Size:\t%v\n",
+				"  %s:\t%v\n",
+				i18n.Format(i18n.DescribeLabelReadyToUse),
+				pointer.UnPtr(volumeStatus.Status.ReadyToUse),
+			)
+			_, _ = fmt.Fprintf(
+				w,
+				"  %s:\t%v\n",
+				i18n.Format(i18n.DescribeLabelRestoreSize),
 				QuantityPtrToString(volumeStatus.Status.RestoreSize),
 			)
 			_, _ = fmt.Fprintf(
 				w,
-				"  Content Name:\t%v\n",
+				"  %s:\t%v\n",
+				i18n.Format(i18n.DescribeLabelContentName),
 				pointer.UnPtr(volumeStatus.Status.BoundVolumeSnapshotContentName),
 			)
 			_, _ = fmt.Fprintf(
 				w,
-				"  Creation Time:\t%v\n",
+				"  %s:\t%v\n",
+				i18n.Format(i18n.DescribeLabelCreationTime),
 				metaTimePtrToString(volumeStatus.Status.CreationTime),
 			)
 		} else {
-			_, _ = w.Write([]byte("  Ready To Use:\tfalse\n"))
-			_, _ = w.Write([]byte("  Restore Size:\t<unknown>\n"))
-			_, _ = w.Write([]byte("  Content Name:\t<unknown>\n"))
-			_, _ = w.Write([]byte("  Creation Time:\t<unknown>\n"))
+			_, _ = fmt.Fprintf(w, "  %s:\tfalse\n", i18n.Format(i18n.DescribeLabelReadyToUse))
+			_, _ = fmt.Fprintf(w, "  %s:\t<unknown>\n", i18n.Format(i18n.DescribeLabelRestoreSize))
+			_, _ = fmt.Fprintf(w, "  %s:\t<unknown>\n", i18n.Format(i18n.DescribeLabelContentName))
+			_, _ = fmt.Fprintf(w, "  %s:\t<unknown>\n", i18n.Format(i18n.DescribeLabelCreationTime))
 		}
 	})
 }
@@ -613,26 +682,28 @@ func AppendWorkbenchDetails(
 	resource types.Workbench,
 ) {
 	AppendTabbedString(w, func(w io.Writer) {
-		_, _ = fmt.Fprintf(w, "ID:\t%s\n", resource.ID)
-		_, _ = fmt.Fprintf(w, "Controller ID:\t%s\n", resource.ControllerID)
-		_, _ = fmt.Fprintf(w, "Name:\t%s\n", resource.Name)
-		_, _ = fmt.Fprintf(w, "URL:\t%s\n", resource.URL)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelID), resource.ID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelControllerID), resource.ControllerID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelURL), resource.URL)
 		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(
 			w,
-			"Created At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelCreatedAt),
 			TimePtrToStringWithAge(resource.CreatedAt),
 		)
 		_, _ = fmt.Fprintf(
 			w,
-			"Modified At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelModifiedAt),
 			TimePtrToStringWithAge(resource.ModifiedAt),
 		)
-		_, _ = fmt.Fprintf(w, "Nodepool:\t%s\n", resource.Nodepool)
-		_, _ = fmt.Fprintf(w, "Desired State:\t%s\n", resource.DesiredState)
-		_, _ = fmt.Fprintf(w, "Current State:\t%s\n", resource.CurrentState)
-		writeIfNotEmptyf(w, "Message:\t%s\n", resource.Message)
-		writeIfNotEmptyf(w, "Application:\t%s\n", resource.ApplicationID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelNodepool), resource.Nodepool)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelDesiredState), resource.DesiredState)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelCurrentState), resource.CurrentState)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelMessage), resource.Message)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelApplication), resource.ApplicationID)
 	})
 }
 
@@ -643,25 +714,27 @@ func AppendWorkspaceDetails(
 	resource types.Workspace,
 ) {
 	AppendTabbedString(w, func(w io.Writer) {
-		_, _ = fmt.Fprintf(w, "ID:\t%s\n", resource.ID)
-		_, _ = fmt.Fprintf(w, "Controller ID:\t%s\n", resource.ControllerID)
-		_, _ = fmt.Fprintf(w, "Name:\t%s\n", resource.Name)
-		writeIfNotEmptyf(w, "Description:\t%s\n", resource.Description)
-		_, _ = fmt.Fprintf(w, "Storage Type:\t%s\n", resource.StorageType)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelID), resource.ID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelControllerID), resource.ControllerID)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelDescription), resource.Description)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelStorageType), resource.StorageType)
 		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(
 			w,
-			"Created At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelCreatedAt),
 			TimePtrToStringWithAge(resource.CreatedAt),
 		)
 		_, _ = fmt.Fprintf(
 			w,
-			"Modified At:\t%s\n",
+			"%s:\t%s\n",
+			i18n.Format(i18n.DescribeLabelModifiedAt),
 			TimePtrToStringWithAge(resource.ModifiedAt),
 		)
-		_, _ = fmt.Fprintf(w, "State:\t%s\n", resource.State)
-		writeIfNotEmptyf(w, "Message:\t%s\n", resource.Message)
-		writeIfNotEmptyf(w, "Phase:\t%s\n", resource.PVCStatus.Status.Phase)
+		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelState), resource.State)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelMessage), resource.Message)
+		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelPhase), resource.PVCStatus.Status.Phase)
 	})
 }
 
@@ -672,18 +745,18 @@ func AppendWorkspaceRequestsDetails(
 	workspaces []types.WorkspaceRequest,
 ) {
 	if len(workspaces) > 0 {
-		_, _ = w.Write([]byte("Volumes:\n"))
+		_, _ = fmt.Fprintf(w, "%s:\n", i18n.Format(i18n.DescribeLabelVolumes))
 		for i, wksp := range workspaces {
 			AppendTabbedString(w, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "  %d:\n", i)
 				if wksp.ID != "" {
-					_, _ = fmt.Fprintf(w, "    ID:\t%s\n", wksp.ID)
+					_, _ = fmt.Fprintf(w, "    %s:\t%s\n", i18n.Format(i18n.DescribeLabelID), wksp.ID)
 				}
 				if wksp.MountName != "" {
-					_, _ = fmt.Fprintf(w, "    Mount name:\t%s\n", wksp.MountName)
+					_, _ = fmt.Fprintf(w, "    %s:\t%s\n", i18n.Format(i18n.DescribeLabelMountName), wksp.MountName)
 				}
 				if wksp.EphemeralPVC != nil {
-					_, _ = w.Write([]byte("    Ephemeral PVC:\n"))
+					_, _ = fmt.Fprintf(w, "    %s:\n", i18n.Format(i18n.DescribeLabelEphemeralPVC))
 					AppendStorageSpecDetails(w, wksp.EphemeralPVC, "      ")
 				}
 			})
@@ -797,14 +870,15 @@ func specAsString(v map[string]interface{}) string {
 	return strings.TrimSpace(r)
 }
 
-// writeIfNotEmptyf writes to the given io.Writer if the given value is not
-// empty.
+// writeIfNotEmptyf writes the given label and value to the given io.Writer
+// using format if the given value is not empty.
 func writeIfNotEmptyf(
 	w io.Writer,
 	format string,
-	value ...any,
+	label string,
+	value any,
 ) {
-	if len(value) != 0 && value[0] != "" {
-		_, _ = fmt.Fprintf(w, format, value...)
+	if value != "" {
+		_, _ = fmt.Fprintf(w, format, label, value)
 	}
 }
