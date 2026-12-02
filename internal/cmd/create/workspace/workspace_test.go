@@ -339,6 +339,18 @@ func TestCreateWorkspaceCommand(t *testing.T) {
 			},
 		},
 		{
+			name: "invalid name reported before size required",
+			input: createInput{
+				name:             "bad name",
+				storageClassName: "standard",
+			},
+			mockEndpoints: stubs.GetStubAuthEndpoints(),
+			expected: createExpected{
+				displays: []string{stubs.ExpectedDeviceAuthDisplay},
+				err:      `invalid name "bad name": names may only contain alphanumeric characters, underscores, and hyphens`,
+			},
+		},
+		{
 			name: "snapshot or storageclass required",
 			input: createInput{
 				name: "ws-1",

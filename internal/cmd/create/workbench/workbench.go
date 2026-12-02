@@ -19,6 +19,7 @@ import (
 	"github.com/sassoftware/wbctl/internal/services/workbench"
 	"github.com/sassoftware/wbctl/internal/types"
 	"github.com/sassoftware/wbctl/internal/ui"
+	"github.com/sassoftware/wbctl/internal/validators"
 	"github.com/sassoftware/wbctl/internal/wbctljson"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
@@ -150,6 +151,11 @@ func newUpdateWorkbenchFunction(
 		if err != nil {
 			return err
 		}
+		if body.Name != "" {
+			if err := validators.ValidateName(body.Name); err != nil {
+				return err
+			}
+		}
 		ids, err := resolveUpdateWorkbenchIDs(args, body)
 		if err != nil {
 			return err
@@ -237,13 +243,8 @@ func getCreateWorkbenchRequestBody(
 	if wkbnch.State == "" {
 		wkbnch.State = constants.DesiredStateStopped
 	}
-	if wkbnch.Name == "" {
-		return types.Workbench{}, errors.New(
-			i18n.Format(
-				i18n.FlagIsRequired,
-				i18n.A{constants.I18nArgKeyFlagName: constants.NameFlag},
-			),
-		)
+	if err := validateWorkbenchName(wkbnch); err != nil {
+		return types.Workbench{}, err
 	}
 	if wkbnch.ApplicationID == "" && len(wkbnch.Services) == 0 {
 		validApplicationValues, _ := workbench.GetApplicationIDs(ctx, svc)
@@ -270,6 +271,18 @@ func getCreateWorkbenchRequestBody(
 		_ui.Warn(warning)
 	}
 	return wkbnch, nil
+}
+
+func validateWorkbenchName(wkbnch types.Workbench) error {
+	if wkbnch.Name == "" {
+		return errors.New(
+			i18n.Format(
+				i18n.FlagIsRequired,
+				i18n.A{constants.I18nArgKeyFlagName: constants.NameFlag},
+			),
+		)
+	}
+	return validators.ValidateName(wkbnch.Name)
 }
 
 func resolveUpdateWorkbenchIDs(

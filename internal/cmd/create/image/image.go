@@ -20,6 +20,7 @@ import (
 	"github.com/sassoftware/wbctl/internal/services/workbench"
 	"github.com/sassoftware/wbctl/internal/types"
 	"github.com/sassoftware/wbctl/internal/ui"
+	"github.com/sassoftware/wbctl/internal/validators"
 	"github.com/sassoftware/wbctl/internal/wbctljson"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
@@ -151,6 +152,11 @@ func newUpdateImageFunction(
 		if err != nil {
 			return err
 		}
+		if body.Name != "" {
+			if err := validators.ValidateName(body.Name); err != nil {
+				return err
+			}
+		}
 		ids, err := resolveUpdateImageIDs(args, body)
 		if err != nil {
 			return err
@@ -227,14 +233,8 @@ func getCreateImageRequestBody(
 	if err != nil {
 		return types.Image{}, err
 	}
-	if image.Name == "" {
-		return types.Image{},
-			errors.New(
-				i18n.Format(
-					i18n.FlagIsRequired,
-					i18n.A{constants.I18nArgKeyFlagName: constants.NameFlag},
-				),
-			)
+	if err := validateImageName(image); err != nil {
+		return types.Image{}, err
 	}
 	if image.Context == "" && len(image.Spec) == 0 {
 		return types.Image{}, errors.New(i18n.Format(i18n.EitherFlagNamesAreRequired, i18n.A{
@@ -243,6 +243,18 @@ func getCreateImageRequestBody(
 		}))
 	}
 	return image, nil
+}
+
+func validateImageName(image types.Image) error {
+	if image.Name == "" {
+		return errors.New(
+			i18n.Format(
+				i18n.FlagIsRequired,
+				i18n.A{constants.I18nArgKeyFlagName: constants.NameFlag},
+			),
+		)
+	}
+	return validators.ValidateName(image.Name)
 }
 
 func setSpec(

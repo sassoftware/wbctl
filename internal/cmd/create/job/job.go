@@ -19,6 +19,7 @@ import (
 	"github.com/sassoftware/wbctl/internal/services/workbench"
 	"github.com/sassoftware/wbctl/internal/types"
 	"github.com/sassoftware/wbctl/internal/ui"
+	"github.com/sassoftware/wbctl/internal/validators"
 	"github.com/sassoftware/wbctl/internal/wbctljson"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
@@ -160,6 +161,11 @@ func newUpdateJobFunction(
 		if err != nil {
 			return err
 		}
+		if body.Name != "" {
+			if err := validators.ValidateName(body.Name); err != nil {
+				return err
+			}
+		}
 		ids, err := resolveUpdateJobIDs(args, body)
 		if err != nil {
 			return err
@@ -270,14 +276,8 @@ func getCreateJobRequestBody(
 	if err != nil {
 		return types.Job{}, err
 	}
-	if job.Name == "" {
-		return types.Job{},
-			errors.New(
-				i18n.Format(
-					i18n.FlagIsRequired,
-					i18n.A{constants.I18nArgKeyFlagName: constants.NameFlag},
-				),
-			)
+	if err := validateJobName(job); err != nil {
+		return types.Job{}, err
 	}
 	if job.Context == "" && job.Spec == nil {
 		return types.Job{}, errors.New(i18n.Format(i18n.EitherFlagNamesAreRequired, i18n.A{
@@ -310,6 +310,18 @@ func getCreateJobRequestBody(
 		_ui.Warn(warning)
 	}
 	return job, nil
+}
+
+func validateJobName(job types.Job) error {
+	if job.Name == "" {
+		return errors.New(
+			i18n.Format(
+				i18n.FlagIsRequired,
+				i18n.A{constants.I18nArgKeyFlagName: constants.NameFlag},
+			),
+		)
+	}
+	return validators.ValidateName(job.Name)
 }
 
 func setWorkspaceRequests(

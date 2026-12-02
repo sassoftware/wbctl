@@ -172,6 +172,7 @@ const (
 	IDRequired                           = BundleID + ".id.required.msg"
 	InvalidAuthMode                      = BundleID + ".invalid.auth.mode.msg"
 	InvalidConfigFile                    = BundleID + ".invalid.config.file.msg"
+	InvalidName                          = BundleID + ".invalid.name.msg"
 	InvalidSnapshotAccessModeMissing     = BundleID + ".invalid.snapshot.access.mode.missing.msg"
 	MultipleDataplanesFoundSpecifyOne    = BundleID + ".multiple.dataplanes.found.specify.one.msg"
 	MultipleElementsFound                = BundleID + ".multiple.elements.found.msg"
