@@ -20,6 +20,7 @@ import (
 	"github.com/sassoftware/wbctl/internal/sliceutil"
 	"github.com/sassoftware/wbctl/internal/types"
 	"github.com/sassoftware/wbctl/internal/ui"
+	"github.com/sassoftware/wbctl/internal/validators"
 	"github.com/sassoftware/wbctl/internal/wbctljson"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
@@ -143,6 +144,11 @@ func newUpdateSnapshotFunction(
 		if err != nil {
 			return err
 		}
+		if body.Name != "" {
+			if err := validators.ValidateName(body.Name); err != nil {
+				return err
+			}
+		}
 		ids, err := resolveUpdateSnapshotIDs(args, body)
 		if err != nil {
 			return err
@@ -219,13 +225,8 @@ func getCreateSnapshotRequestBody(
 	if err != nil {
 		return types.Snapshot{}, err
 	}
-	if snapshot.Name == "" {
-		return types.Snapshot{}, errors.New(
-			i18n.Format(
-				i18n.FlagIsRequired,
-				i18n.A{constants.I18nArgKeyFlagName: constants.NameFlag},
-			),
-		)
+	if err := validateSnapshotName(snapshot); err != nil {
+		return types.Snapshot{}, err
 	}
 	if snapshot.Spec == nil {
 		return types.Snapshot{},
@@ -237,6 +238,18 @@ func getCreateSnapshotRequestBody(
 			)
 	}
 	return snapshot, nil
+}
+
+func validateSnapshotName(snapshot types.Snapshot) error {
+	if snapshot.Name == "" {
+		return errors.New(
+			i18n.Format(
+				i18n.FlagIsRequired,
+				i18n.A{constants.I18nArgKeyFlagName: constants.NameFlag},
+			),
+		)
+	}
+	return validators.ValidateName(snapshot.Name)
 }
 
 func getWorkspaceControllerID(

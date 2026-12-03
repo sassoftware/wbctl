@@ -402,6 +402,8 @@ const (
 		"\n Caused by:" +
 		"\n\t* 400 error"
 	expectedCreateImageInvalidFileErr = "unexpected end of JSON input"
+	expectedInvalidNameErr            = `invalid name "bad name": names may only contain ` +
+		"alphanumeric characters, underscores, and hyphens"
 )
 
 type createInput struct {
@@ -657,6 +659,32 @@ func TestCreateJobCommand(t *testing.T) {
 				err:               expectedCreateJobNameError,
 				applicationsCalls: 1,
 				dataplanesCalls:   1,
+			},
+		},
+		{
+			name: "invalid name",
+			input: createInput{
+				name:        "bad name",
+				context:     "build/src",
+				application: "app-1",
+				nodepool:    "np-1",
+			},
+			mockEndpoints: getCreateJobEndpoints(jobEndpointsConfig{
+				dataplaneConfig: stubs.StubHTTPPartialGetConfig{
+					ResponseBody:   `[{"id":"123e4567-e89b-12d3-a456-426614174000"}]`,
+					ResponseStatus: http.StatusOK,
+				},
+				applicationsConfig: stubs.StubHTTPPartialGetConfig{
+					ExpectedQuery:  expectedApplicationQuery,
+					ResponseBody:   expectedApplicationResponseBody,
+					ResponseStatus: http.StatusOK,
+				},
+			}),
+			expected: createExpected{
+				displays:          []string{stubs.ExpectedDeviceAuthDisplay},
+				err:               expectedInvalidNameErr,
+				dataplanesCalls:   1,
+				applicationsCalls: 1,
 			},
 		},
 		{
@@ -1086,6 +1114,17 @@ func TestUpdateJobCommand(t *testing.T) {
 			mockEndpoints: stubs.GetStubAuthEndpoints(),
 			expected: updateExpected{
 				displays: []string{stubs.ExpectedDeviceAuthDisplay, expectedUpdateJobFileDryRunOutput},
+			},
+		},
+		{
+			name: "invalid name",
+			input: updateInput{
+				name: "bad name",
+			},
+			mockEndpoints: stubs.GetStubAuthEndpoints(),
+			expected: updateExpected{
+				displays: []string{stubs.ExpectedDeviceAuthDisplay},
+				err:      expectedInvalidNameErr,
 			},
 		},
 		{

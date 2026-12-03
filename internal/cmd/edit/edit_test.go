@@ -238,6 +238,8 @@ const (
 		"POST ${URL}/postgrest/rpc/job_bulk_update failed" +
 		"\n Caused by:" +
 		"\n\t* 400 error"
+	expectedInvalidNameErr = `invalid name "bad name": names may only contain ` +
+		"alphanumeric characters, underscores, and hyphens"
 )
 
 func makeOpenFileFuncFailAfter(
@@ -541,6 +543,27 @@ func TestEditCommand(t *testing.T) {
 				displays: []string{stubs.ExpectedDeviceAuthDisplay},
 				getCalls: 1,
 				err:      "edit canceled: file unchanged",
+			},
+		},
+		{
+			name: "edit image invalid name",
+			input: editInput{
+				resourceType: constants.ImageType,
+				resourceIDs:  []string{testResourceID1},
+				command:      osutil.ExecutableScript("testdata", "invalid-name"),
+			},
+			mockEndpoints: getEditEndpoints(editConfig{
+				getURL: postgrest.Endpoint(constants.WorkbenchEndpointImages),
+				getConfig: stubs.StubHTTPPartialGetConfig{
+					ExpectedQuery:  "or=(controller_id.in.(resource-1),name.in.(resource-1))",
+					ResponseStatus: http.StatusOK,
+					ResponseBody:   oneImageJSON,
+				},
+			}),
+			expected: editExpected{
+				displays: []string{stubs.ExpectedDeviceAuthDisplay},
+				getCalls: 1,
+				err:      expectedInvalidNameErr,
 			},
 		},
 		{

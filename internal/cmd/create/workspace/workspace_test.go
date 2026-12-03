@@ -133,6 +133,8 @@ const (
 		"or=%28controller_id.in.%28snap-1%29%2Cname.in.%28snap-1%29%29 failed" +
 		"\n Caused by:" +
 		"\n\t* invalid character 'i' looking for beginning of value"
+	expectedInvalidNameErr = `invalid name "bad name": names may only contain ` +
+		"alphanumeric characters, underscores, and hyphens"
 )
 
 type createInput struct {
@@ -336,6 +338,18 @@ func TestCreateWorkspaceCommand(t *testing.T) {
 			expected: createExpected{
 				displays: []string{stubs.ExpectedDeviceAuthDisplay},
 				err:      "--name is required",
+			},
+		},
+		{
+			name: "invalid name reported before size required",
+			input: createInput{
+				name:             "bad name",
+				storageClassName: "standard",
+			},
+			mockEndpoints: stubs.GetStubAuthEndpoints(),
+			expected: createExpected{
+				displays: []string{stubs.ExpectedDeviceAuthDisplay},
+				err:      expectedInvalidNameErr,
 			},
 		},
 		{
@@ -822,6 +836,18 @@ func TestUpdateWorkspaceCommand(t *testing.T) {
 			mockEndpoints: stubs.GetStubAuthEndpoints(),
 			expected: updateExpected{
 				displays: []string{stubs.ExpectedDeviceAuthDisplay, workspaceUpdateFileDryRunOutput},
+			},
+		},
+		{
+			name: "invalid name",
+			input: updateInput{
+				args:      []string{"ws-cli-1"},
+				nameValue: "bad name",
+			},
+			mockEndpoints: stubs.GetStubAuthEndpoints(),
+			expected: updateExpected{
+				displays: []string{stubs.ExpectedDeviceAuthDisplay},
+				err:      expectedInvalidNameErr,
 			},
 		},
 		{

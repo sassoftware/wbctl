@@ -20,6 +20,7 @@ import (
 	"github.com/sassoftware/wbctl/internal/sliceutil"
 	"github.com/sassoftware/wbctl/internal/types"
 	"github.com/sassoftware/wbctl/internal/ui"
+	"github.com/sassoftware/wbctl/internal/validators"
 	"github.com/sassoftware/wbctl/internal/wbctljson"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
@@ -159,6 +160,11 @@ func newUpdateWorkspaceFunction(
 		if err != nil {
 			return err
 		}
+		if body.Name != "" {
+			if err := validators.ValidateName(body.Name); err != nil {
+				return err
+			}
+		}
 		ids, err := resolveUpdateWorkspaceIDs(args, body)
 		if err != nil {
 			return err
@@ -230,6 +236,9 @@ func getCreateWorkspaceRequestBody(
 		return types.Workspace{}, err
 	}
 	wksp, err := getWorkspaceRequestBody(ctx, v, fsys, svc)
+	if err == nil {
+		err = validators.ValidateName(wksp.Name)
+	}
 	if err == nil {
 		// Dataplane is not supported for update but is for create. So we have to
 		// resolve the dataplane id here instead of in the common implementation
@@ -454,6 +463,9 @@ func validateCreateOptions(
 				i18n.A{constants.I18nArgKeyFlagName: constants.NameFlag},
 			),
 		)
+	}
+	if err := validators.ValidateName(name); err != nil {
+		return err
 	}
 	// If we are not using a snapshot and the storage class was not specified,
 	// then find the default storage class. Ignore any error.

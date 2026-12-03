@@ -21,13 +21,14 @@ import (
 	"github.com/sassoftware/wbctl/internal/sliceutil"
 	"github.com/sassoftware/wbctl/internal/types"
 	"github.com/sassoftware/wbctl/internal/ui"
+	"github.com/sassoftware/wbctl/internal/validators"
 	"github.com/sassoftware/wbctl/internal/wbctljson"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
 
-// SupportedResourceTypes returns the resource types supported by the get
+// SupportedResourceTypes returns the resource types supported by the edit
 // command.
 func SupportedResourceTypes() []string {
 	return types.SupportedResourceTypes(editFunctions)
@@ -147,7 +148,7 @@ type resourceUpdater[T, TS any] func(
 
 type slicer[T, TS any] func(slice TS) []T
 
-func editImpl[T, TS any](
+func editImpl[T interface{ GetName() string }, TS any](
 	getter resourceGetter[TS],
 	updater resourceUpdater[T, TS],
 	slicer slicer[T, TS],
@@ -165,6 +166,9 @@ func editImpl[T, TS any](
 		}
 		modifiedResource, err := edit(ctx, slicer, fsys, resources)
 		if err != nil {
+			return err
+		}
+		if err := validators.ValidateName(modifiedResource.GetName()); err != nil {
 			return err
 		}
 		_, err = updater(ctx, svc, []string{id}, modifiedResource)

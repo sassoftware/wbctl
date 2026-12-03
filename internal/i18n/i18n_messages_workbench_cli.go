@@ -160,6 +160,7 @@ var wbctlMessages = "\n" +
 	"wbctl-cli-icu.id.required.msg=ID required\n" +
 	"wbctl-cli-icu.invalid.auth.mode.msg=invalid --auth-mode: \"{authMode}\" (allowed: auto, password, device)\n" +
 	"wbctl-cli-icu.invalid.config.file.msg=invalid configuration file: '{path}'\n" +
+	"wbctl-cli-icu.invalid.name.msg=invalid name \"{name}\": names may only contain alphanumeric characters, underscores, and hyphens\n" +
 	"wbctl-cli-icu.invalid.snapshot.access.mode.missing.msg=invalid snapshot: access mode not specified\n" +
 	"wbctl-cli-icu.multiple.dataplanes.found.specify.one.msg=multiple dataplanes found, specify one\n" +
 	"wbctl-cli-icu.multiple.elements.found.msg=multiple elements found\n" +
