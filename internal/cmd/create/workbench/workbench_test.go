@@ -130,6 +130,8 @@ const (
 	expectedResolveWorkbenchesQueryOne = `or=(controller_id.in.(wb-cli-1),name.in.(wb-cli-1))`
 	expectedResolveWorkbenchesQueryTwo = `or=(controller_id.in.(wb-cli-1,wb-cli-2),name.in.(wb-cli-1,wb-cli-2))`
 	expectedCreateImageInvalidFileErr  = "unexpected end of JSON input"
+	expectedInvalidNameErr             = `invalid name "bad name": names may only contain ` +
+		"alphanumeric characters, underscores, and hyphens"
 )
 
 type createInput struct {
@@ -347,6 +349,31 @@ func TestCreateWorkbenchCommand(t *testing.T) {
 					"\t* 401 unauthorized",
 				warns:             []string{"no volume specified"},
 				createCalls:       1,
+				dataplaneCalls:    1,
+				applicationsCalls: 1,
+			},
+		},
+		{
+			name: "invalid name",
+			input: createInput{
+				name:        "bad name",
+				application: "app-1",
+				nodepool:    "np-1",
+			},
+			mockEndpoints: getCreateWorkbenchEndpoints(workbenchEndpointsConfig{
+				dataplaneConfig: stubs.StubHTTPPartialGetConfig{
+					ResponseStatus: http.StatusOK,
+					ResponseBody:   `[{"id":"dp-1"}]`,
+				},
+				applicationsConfig: stubs.StubHTTPPartialGetConfig{
+					ExpectedQuery:  expectedApplicationQuery,
+					ResponseStatus: http.StatusOK,
+					ResponseBody:   applicationResponseBody,
+				},
+			}),
+			expected: createExpected{
+				displays:          []string{stubs.ExpectedDeviceAuthDisplay},
+				err:               expectedInvalidNameErr,
 				dataplaneCalls:    1,
 				applicationsCalls: 1,
 			},
@@ -764,6 +791,17 @@ func TestUpdateWorkbenchCommand(t *testing.T) {
 			mockEndpoints: stubs.GetStubAuthEndpoints(),
 			expected: updateExpected{
 				displays: []string{stubs.ExpectedDeviceAuthDisplay, workbenchUpdateFileDryRunOutput},
+			},
+		},
+		{
+			name: "invalid name",
+			input: updateInput{
+				name: "bad name",
+			},
+			mockEndpoints: stubs.GetStubAuthEndpoints(),
+			expected: updateExpected{
+				displays: []string{stubs.ExpectedDeviceAuthDisplay},
+				err:      expectedInvalidNameErr,
 			},
 		},
 		{

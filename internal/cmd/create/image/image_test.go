@@ -127,6 +127,8 @@ const (
 		"\n\t* 400 error"
 	expectedInvalidSpecErr            = "invalid character 'i' looking for beginning of value"
 	expectedCreateImageInvalidFileErr = "unexpected end of JSON input"
+	expectedInvalidNameErr            = `invalid name "bad name": names may only contain ` +
+		"alphanumeric characters, underscores, and hyphens"
 )
 
 type createInput struct {
@@ -337,6 +339,23 @@ func TestCreateImageCommand(t *testing.T) {
 				dataplaneCalls: 1,
 				displays:       []string{stubs.ExpectedDeviceAuthDisplay},
 				err:            expectedCreateImageNameError,
+			},
+		},
+		{
+			name: "invalid name",
+			input: createInput{
+				name:    "bad name",
+				context: "build/src",
+				image:   "registry.example.com/myimage:v1",
+			},
+			mockEndpoints: getCreateImageEndpoints(imageEndpointsConfig{
+				dataplanesResponseStatus: http.StatusOK,
+				dataplanesResponseBody:   `[{"id":"dp-1"}]`,
+			}),
+			expected: createExpected{
+				displays:       []string{stubs.ExpectedDeviceAuthDisplay},
+				err:            expectedInvalidNameErr,
+				dataplaneCalls: 1,
 			},
 		},
 		{
@@ -664,6 +683,17 @@ func TestUpdateImageCommand(t *testing.T) {
 			},
 			expected: updateExpected{
 				err: expectedInvalidEndpointErr,
+			},
+		},
+		{
+			name: "invalid name",
+			input: updateInput{
+				name: "bad name",
+			},
+			mockEndpoints: stubs.GetStubAuthEndpoints(),
+			expected: updateExpected{
+				displays: []string{stubs.ExpectedDeviceAuthDisplay},
+				err:      expectedInvalidNameErr,
 			},
 		},
 		{

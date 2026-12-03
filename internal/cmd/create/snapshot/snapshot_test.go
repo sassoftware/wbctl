@@ -95,6 +95,8 @@ const (
 		"?or=%28controller_id.in.%28invalid%29%2Cname.in.%28invalid%29%29 failed" +
 		"\n Caused by:" + "\n\t* 400 error"
 	expectedCreateImageInvalidFileErr = "unexpected end of JSON input"
+	expectedInvalidNameErr            = `invalid name "bad name": names may only contain ` +
+		"alphanumeric characters, underscores, and hyphens"
 )
 
 type createInput struct {
@@ -212,6 +214,30 @@ func TestCreateSnapshotCommand(t *testing.T) {
 			},
 		},
 		{
+			name: "invalid name",
+			input: createInput{
+				name:      "bad name",
+				workspace: "ws-1",
+			},
+			mockEndpoints: getCreateSnapshotEndpoints(snapshotEndpointsConfig{
+				dataplaneConfig: stubs.StubHTTPPartialGetConfig{
+					ResponseBody:   `[{"id":"dp-1"}]`,
+					ResponseStatus: http.StatusOK,
+				},
+				workspaceConfig: stubs.StubHTTPPartialGetConfig{
+					ExpectedQuery:  `or=(controller_id.in.(ws-1),name.in.(ws-1))`,
+					ResponseBody:   `[{"id":"ws-1","controller_id":"ctrl-1"}]`,
+					ResponseStatus: http.StatusOK,
+				},
+			}),
+			expected: createExpected{
+				displays:       []string{stubs.ExpectedDeviceAuthDisplay},
+				err:            expectedInvalidNameErr,
+				dataplaneCalls: 1,
+				workspaceCalls: 1,
+			},
+		},
+		{
 			name: "name required",
 			input: createInput{
 				workspace: "ws-1",
@@ -230,8 +256,8 @@ func TestCreateSnapshotCommand(t *testing.T) {
 			expected: createExpected{
 				displays:       []string{stubs.ExpectedDeviceAuthDisplay},
 				err:            "--name is required",
-				workspaceCalls: 1,
 				dataplaneCalls: 1,
+				workspaceCalls: 1,
 			},
 		},
 		{
@@ -522,6 +548,17 @@ func TestUpdateSnapshotCommand(t *testing.T) {
 			mockEndpoints: stubs.GetStubAuthEndpoints(),
 			expected: updateExpected{
 				displays: []string{stubs.ExpectedDeviceAuthDisplay, snapshotUpdateFileDryRunOutput},
+			},
+		},
+		{
+			name: "invalid name",
+			input: updateInput{
+				name: "bad name",
+			},
+			mockEndpoints: stubs.GetStubAuthEndpoints(),
+			expected: updateExpected{
+				displays: []string{stubs.ExpectedDeviceAuthDisplay},
+				err:      expectedInvalidNameErr,
 			},
 		},
 		{
