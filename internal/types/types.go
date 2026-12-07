@@ -652,6 +652,21 @@ func AsConflictSlice(source Conflicts) []Conflict {
 	return source
 }
 
+// ClientCredential represents a client credential.
+type ClientCredential struct {
+	Version int    `json:"version,omitempty"`
+	ID      string `json:"id,omitempty"`
+	Secret  string `json:"secret,omitempty"`
+}
+
+// ClientCredentials is a slice of ClientCredential.
+type ClientCredentials []ClientCredential
+
+// AsClientCredentialSlice converts ClientCredentials to a plain slice.
+func AsClientCredentialSlice(source ClientCredentials) []ClientCredential {
+	return source
+}
+
 // Settings is a slice of Setting values.
 type Settings map[string]any
 

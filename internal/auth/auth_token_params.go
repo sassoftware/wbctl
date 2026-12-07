@@ -22,11 +22,16 @@ type GetAccessTokenParams struct {
 	Organization         string `json:"organization,omitempty"`
 }
 
-// NormalizedAuthMode returns the normalized auth mode. Anything other than pkce
-// is returned as device.
+// NormalizedAuthMode returns the normalized auth mode. If specified, honor the
+// explicit auth mode. Otherwise, return client-credentials if client-id or
+// client-secret is specified and device if neither client-id nor client-secret
+// is not specified.
 func (p *GetAccessTokenParams) NormalizedAuthMode() string {
 	authMode := strings.ToLower(strings.TrimSpace(p.AuthMode))
 	if authMode == "" {
+		if p.ClientID != "" || p.ClientSecret != "" {
+			return constants.AuthModeClientCredentials
+		}
 		return constants.AuthModeDevice
 	}
 	return authMode

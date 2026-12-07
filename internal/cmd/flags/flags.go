@@ -432,7 +432,7 @@ func AddAuthModeFlag(cmd *cobra.Command) {
 	cmd.PersistentFlags().StringP(
 		constants.AuthModeFlag,
 		constants.AuthModeShortFlag,
-		constants.AuthModeDevice,
+		"",
 		i18n.Format(i18n.FlagAuthModeUsage),
 	)
 }
@@ -493,9 +493,6 @@ func AddClientIDFlag(cmd *cobra.Command) {
 		"",
 		i18n.Format(i18n.FlagClientIDUsage),
 	)
-	// MarkHidden can only fail if the flag does not exist, but we just added
-	// the flag so the error can be ignored.
-	_ = cmd.PersistentFlags().MarkHidden(constants.ClientIDFlag)
 }
 
 // AddClientSecretFlag adds the persistent client-secret flag to the command.
@@ -505,9 +502,6 @@ func AddClientSecretFlag(cmd *cobra.Command) {
 		"",
 		i18n.Format(i18n.FlagClientSecretUsage),
 	)
-	// MarkHidden can only fail if the flag does not exist, but we just added
-	// the flag so the error can be ignored.
-	_ = cmd.PersistentFlags().MarkHidden(constants.ClientSecretFlag)
 }
 
 // AddVerboseFlag adds the persistent verbose flag to the command.

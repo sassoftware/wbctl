@@ -133,6 +133,14 @@ type StubHTTPPartialPostConfig struct {
 	ResponseBody        string
 }
 
+// StubHTTPPartialPutConfig represents a single put request and response that
+// does not require additional config like headers.
+type StubHTTPPartialPutConfig struct {
+	ExpectedRequestBody string
+	ResponseStatus      int
+	ResponseBody        string
+}
+
 // GetStubWorkspaceEndpoints returns endpoints that represent workspaces. If the
 // provided config is empty then two workspaces are represented, one for a home
 // dir and one for a regular dir. The home dir must be requested first.

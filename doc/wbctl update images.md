@@ -20,11 +20,13 @@ Flags:
       --sub-path string      The subpath of the image. Only valid when context is specified.
 
 Global Flags:
-  -m, --auth-mode string      Authentication mode. One of: device, pkce. (default "device")
-  -e, --endpoint string       The Workbench API endpoint URL.
-      --ignore-token-cache    Ignore token cache.
-      --no-listen             Do not open a local port to listen for PKCE authentication.
-      --organization string   The organization to authenticate with the Workbench API.
-  -p, --profile string        The configuration profile to use. (default "Default")
-  -v, --verbose               Log verbosity. Repeat option for increased levels of verbose output (-v, -vv, or -vvv).
+  -m, --auth-mode string       Authentication mode. One of: device, pkce, <a href='wbctl update client-credentials.md'>client-credentials</a>. (default "device")
+      --client-id string       The client-id to authenticate with the Workbench API ($WBCLIENTID).
+      --client-secret string   The client-secret to authenticate with the Workbench API ($WBCLIENTSECRET).
+  -e, --endpoint string        The Workbench API endpoint URL.
+      --ignore-token-cache     Ignore token cache.
+      --no-listen              Do not open a local port to listen for PKCE authentication.
+      --organization string    The organization to authenticate with the Workbench API.
+  -p, --profile string         The configuration profile to use. (default "Default")
+  -v, --verbose                Log verbosity. Repeat option for increased levels of verbose output (-v, -vv, or -vvv).
 </pre>

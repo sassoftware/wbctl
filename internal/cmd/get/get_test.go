@@ -201,6 +201,12 @@ const (
         }
     }
 ]`
+	getExpectedDisplayClientCredentialJSON = `[
+    {
+        "id": "credential-1",
+        "secret": "credential secret"
+    }
+]`
 	getExpectedResponsePluralApplication = `
 [
   {
@@ -857,6 +863,13 @@ const (
   }
 ]
 `
+	// nolint: gosec
+	getExpectedResponseClientCredentialResource = `
+  {
+    "id": "credential-1",
+    "secret": "credential secret"
+  }
+`
 	getExpectedResponseUsers = `
 {
   "version": 2,
@@ -1269,6 +1282,8 @@ const (
 	getExpectedTablePluralWorkspace = "ID\tCONTROLLER_ID\tNAME\tSIZE\tHOME_DIR\tSTORAGECLASSNAME\tSTATE\tMESSAGE\tAGE\n" +
 		"ws-1\t<unknown>\tworkspace-1\t10Gi\ttrue\tstandard\tRunning\tok\t\n" +
 		"ws-2\t<unknown>\tworkspace-2\t20Gi\ttrue\tstandard\tRunning\tok\t"
+	getExpectedTablePluralClientCredentials = "ID\tSECRET\n" +
+		"credential-1\tcredential secret"
 	expectedInvalidEndpointErr = "failed to get device token" +
 		"\n Caused by:" +
 		"\n\t* parse \"a\\nb\": net/url: invalid control character in URL"
@@ -1615,6 +1630,24 @@ func TestGetCommand(t *testing.T) {
 				displays: []string{stubs.ExpectedDeviceAuthDisplay, getExpectedDisplayWorkspaceJSON},
 			},
 		},
+		{
+			name: "json output for singular " + constants.ClientCredentialType + " resource",
+			input: getInput{
+				outputValue:  constants.JSONOutputValue,
+				resourceType: constants.ClientCredentialType,
+			},
+			mockEndpoints: getGetEndpoints(
+				auth0admin.Endpoint(constants.WorkbenchEndpointClientCredentials+"/"+constants.ClientCredentialDelegate),
+				stubs.StubHTTPPartialGetConfig{
+					ResponseStatus: http.StatusOK,
+					ResponseBody:   getExpectedResponseClientCredentialResource,
+				},
+			),
+			expected: getExpected{
+				getCalls: 1,
+				displays: []string{stubs.ExpectedDeviceAuthDisplay, getExpectedDisplayClientCredentialJSON},
+			},
+		},
 
 		// ==== JSON PLURAL CASES
 		{
@@ -1903,6 +1936,24 @@ func TestGetCommand(t *testing.T) {
 			expected: getExpected{
 				getCalls: 1,
 				displays: []string{stubs.ExpectedDeviceAuthDisplay, getExpectedDisplayWorkspaceJSON},
+			},
+		},
+		{
+			name: "json output for plural " + constants.ClientCredentialsType + " resource",
+			input: getInput{
+				outputValue:  constants.JSONOutputValue,
+				resourceType: constants.ClientCredentialsType,
+			},
+			mockEndpoints: getGetEndpoints(
+				auth0admin.Endpoint(constants.WorkbenchEndpointClientCredentials+"/"+constants.ClientCredentialDelegate),
+				stubs.StubHTTPPartialGetConfig{
+					ResponseStatus: http.StatusOK,
+					ResponseBody:   getExpectedResponseClientCredentialResource,
+				},
+			),
+			expected: getExpected{
+				getCalls: 1,
+				displays: []string{stubs.ExpectedDeviceAuthDisplay, getExpectedDisplayClientCredentialJSON},
 			},
 		},
 
@@ -2214,6 +2265,24 @@ func TestGetCommand(t *testing.T) {
 			},
 		},
 		{
+			name: "table output for plural " + constants.ClientCredentialsType + " resource",
+			input: getInput{
+				resourceType: constants.ClientCredentialsType,
+			},
+			mockEndpoints: getGetEndpoints(
+				auth0admin.Endpoint(constants.WorkbenchEndpointClientCredentials+"/"+constants.ClientCredentialDelegate),
+				stubs.StubHTTPPartialGetConfig{
+					ResponseStatus: http.StatusOK,
+					ResponseBody:   getExpectedResponseClientCredentialResource,
+				},
+			),
+			expected: getExpected{
+				getCalls:     1,
+				tableStrings: []string{getExpectedTablePluralClientCredentials},
+				displays:     []string{stubs.ExpectedDeviceAuthDisplay},
+			},
+		},
+		{
 			name: "invalid endpoint",
 			input: getInput{
 				endpoint:     "a\nb",
@@ -2290,8 +2359,11 @@ func TestGetCommand(t *testing.T) {
 			)
 			require.Equal(t, tt.expected.warns, stubUI.Warns, strings.Join(stubUI.Warns, "\n"))
 			expectedCallEndpointPrefix := "GET" + constants.PostgrestAPIEndpoint
-			if tt.input.resourceType == constants.UsersType || tt.input.resourceType == constants.UserType {
+			switch tt.input.resourceType {
+			case constants.UsersType, constants.UserType:
 				expectedCallEndpointPrefix = "GET" + auth0admin.Endpoint(constants.WorkbenchEndpointUsers)
+			case constants.ClientCredentialsType, constants.ClientCredentialType:
+				expectedCallEndpointPrefix = "GET" + auth0admin.Endpoint(constants.WorkbenchEndpointClientCredentials)
 			}
 			require.Equal(
 				t,
@@ -2312,6 +2384,7 @@ func TestSupportedResourceTypes(t *testing.T) {
 			name: "returns sorted supported get resource types",
 			expectedTypes: []string{
 				constants.ApplicationsType,
+				constants.ClientCredentialsType,
 				constants.DataplanesType,
 				constants.EventsType,
 				constants.ImagesType,

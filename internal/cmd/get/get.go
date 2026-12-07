@@ -121,6 +121,11 @@ var getFunctions = []types.FunctionMetadata[getterF]{
 		Plural:   constants.VolumeConflictsType,
 		F:        getImpl[types.Conflicts](workbench.GetConflicts, workbench.PrintConflicts),
 	},
+	{
+		Singular: constants.ClientCredentialType,
+		Plural:   constants.ClientCredentialsType,
+		F:        getImpl[types.ClientCredentials](workbench.GetClientCredentials, workbench.PrintClientCredentials),
+	},
 }
 
 // newGetFunction creates a new cli.ActionFunc for the get command.
