@@ -20,7 +20,7 @@ Flags:
       --volume strings         Volume(s) to attach to the workbench.
 
 Global Flags:
-  -m, --auth-mode string       Authentication mode. One of: device, pkce, <a href='wbctl update client-credentials.md'>client-credentials</a>. (default "device")
+  -m, --auth-mode string       Authentication mode. One of: device, pkce, client-credentials. (default "device")
       --client-id string       The client-id to authenticate with the Workbench API ($WBCLIENTID).
       --client-secret string   The client-secret to authenticate with the Workbench API ($WBCLIENTSECRET).
   -e, --endpoint string        The Workbench API endpoint URL.

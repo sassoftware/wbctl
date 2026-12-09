@@ -21,7 +21,7 @@ import (
 	"github.com/spf13/viper"
 )
 
-// CreateCommand returns the create client Command.
+// CreateCommand returns the create client-credential Command.
 func CreateCommand(
 	ctx context.Context,
 	fsys afero.Fs,
@@ -45,7 +45,7 @@ func CreateCommand(
 	return cmd
 }
 
-// UpdateCommand returns the update job Command.
+// UpdateCommand returns the update client-credential Command.
 func UpdateCommand(
 	ctx context.Context,
 	fsys afero.Fs,
@@ -120,8 +120,8 @@ func newCreateClientCredentialFunction(
 	}
 }
 
-// newUpdateClientCredentialFunction creates a new cli.ActionFunc for the `update job`
-// command.
+// newUpdateClientCredentialFunction creates a new cli.ActionFunc for the
+// `update client-credential` command.
 func newUpdateClientCredentialFunction(
 	ctx context.Context,
 	fsys afero.Fs,

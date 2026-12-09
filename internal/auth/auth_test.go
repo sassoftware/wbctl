@@ -70,7 +70,7 @@ const (
 		" Caused by:\n" +
 		"\t* HEAD ${URL} failed\n" +
 		"\t* 500 "
-	authTestInvalidAuthModeErr           = "invalid --auth-mode: \"invalid\" (allowed: auto, password, device)"
+	authTestInvalidAuthModeErr           = "invalid --auth-mode: \"invalid\" (allowed: device, pkce, client-credentials)"
 	authTestPollingAccessDeniedErrFormat = "failed to get device token\n" +
 		" Caused by:\n" +
 		"\t* POST ${URL}/token failed\n" +
