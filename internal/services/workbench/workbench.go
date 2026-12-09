@@ -99,6 +99,41 @@ func Post[T any](ctx context.Context, s *WorkbenchService, path string, body any
 	return result.FlatMap2(httputils.DoAsJSON[T], defaultClient, request)
 }
 
+// Delete performs an http DELETE with the given path and query against the
+// given WorkbenchService. The response body is marshaled from JSON into the
+// given type T and returned as a result.
+func Delete(ctx context.Context, s *WorkbenchService, path string) error {
+	resourceURL := httputil.MakeURL(s.endpoint, path, url.Values{})
+	request := result.Map(httputil.MakeDeleteRequestContextFunc(ctx), resourceURL)
+	request = result.MapNoError(func(r *http.Request) *http.Request {
+		httputil.AddHeaders(map[string]string{
+			constants.AuthorizationHeaderKey:      "Bearer " + s.accessToken,
+			constants.PostgrestCSRFTokenHeaderKey: s.csrfToken,
+			constants.CookieHeaderKey:             constants.PostgrestCSRFTokenKey + "=" + s.csrfToken + ";",
+		}, r)
+		return r
+	}, request)
+	return result.MapErrorOnly2(httputils.DoNoResponseBody, defaultClient, request)
+}
+
+// Put performs an http PUT with the given path and query against the given
+// WorkbenchService. The response body is marshaled from JSON into the given
+// type T and returned as a result.
+func Put[T any](ctx context.Context, s *WorkbenchService, path string, body any) result.Result[T] {
+	resourceURL := httputil.MakeURL(s.endpoint, path, url.Values{})
+	request := result.Map(httputil.MakePutRequestContextFunc(ctx), resourceURL)
+	request = result.Map(httputil.AddBody(body), request)
+	request = result.MapNoError(func(r *http.Request) *http.Request {
+		httputil.AddHeaders(map[string]string{
+			constants.AuthorizationHeaderKey:      "Bearer " + s.accessToken,
+			constants.PostgrestCSRFTokenHeaderKey: s.csrfToken,
+			constants.CookieHeaderKey:             constants.PostgrestCSRFTokenKey + "=" + s.csrfToken + ";",
+		}, r)
+		return r
+	}, request)
+	return result.FlatMap2(httputils.DoAsJSON[T], defaultClient, request)
+}
+
 // GetValidDataplaneID looks up a dataplane using the given dataplaneID. If the
 // dataplane exists then its ID is returned. If given an empty dataplaneID then
 // an empty string is returned with no error.

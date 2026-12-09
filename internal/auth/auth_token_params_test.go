@@ -27,6 +27,11 @@ func TestNormalizedAuthMode(t *testing.T) {
 			input:    auth.GetAccessTokenParams{AuthMode: "unknown"},
 			expected: "unknown",
 		},
+		{
+			name:     "client-credentials",
+			input:    auth.GetAccessTokenParams{ClientID: "valid", ClientSecret: "valid"},
+			expected: "client-credentials",
+		},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {

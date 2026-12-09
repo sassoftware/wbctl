@@ -35,7 +35,7 @@ usage() {
       base=${base##*/}
       local subfile="${base} ${subcommandA}"
       usage "${subfile}" $((depth+1)) ${cmd} ${subcommandA}
-      echo "s_\([^a-z0-9-]\)${subcommandA}\([^a-z0-9-]\)_\1<a href='${base} ${subcommandA}.md'>${subcommandA}</a>\2_" >> "${tmpfile}"
+      echo "s_\([[:space:]]\)${subcommandA}\([[:space:]]\)_\1<a href='${base} ${subcommandA}.md'>${subcommandA}</a>\2_" >> "${tmpfile}"
     done
   fi
   echo "<pre>" > "doc/${file}.md"

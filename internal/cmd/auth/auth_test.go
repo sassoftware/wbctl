@@ -28,7 +28,7 @@ const (
 		" Caused by:\n" +
 		"\t* HEAD ${URL}/postgrest/ failed\n" +
 		"\t* 500 "
-	cmdAuthInvalidAuthModeErr = "invalid --auth-mode: \"invalid\" (allowed: auto, password, device)"
+	cmdAuthInvalidAuthModeErr = "invalid --auth-mode: \"invalid\" (allowed: device, pkce, client-credentials)"
 )
 
 type authInput struct {

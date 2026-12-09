@@ -80,6 +80,36 @@ func TestAsConflictSlice(t *testing.T) {
 	}
 }
 
+func TestAsClientCredentialSlice(t *testing.T) {
+	cases := []struct {
+		name     string
+		source   types.ClientCredentials
+		expected []types.ClientCredential
+	}{
+		{
+			name:     "nil slice",
+			source:   nil,
+			expected: nil,
+		},
+		{
+			name: "non-empty slice",
+			source: types.ClientCredentials{
+				{ID: "credential-1"},
+			},
+			expected: []types.ClientCredential{
+				{ID: "credential-1"},
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			actual := types.AsClientCredentialSlice(tc.source)
+			require.Equal(t, tc.expected, actual)
+		})
+	}
+}
+
 func TestAsEventSlice(t *testing.T) {
 	cases := []struct {
 		name     string

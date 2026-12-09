@@ -6,6 +6,7 @@ package create
 import (
 	"context"
 
+	"github.com/sassoftware/wbctl/internal/cmd/create/credential"
 	"github.com/sassoftware/wbctl/internal/cmd/create/image"
 	"github.com/sassoftware/wbctl/internal/cmd/create/job"
 	"github.com/sassoftware/wbctl/internal/cmd/create/job_submission"
@@ -64,6 +65,7 @@ func getCreateSubcommands(
 		workspace.CreateCommand(ctx, fsys, _ui),
 		image.CreateCommand(ctx, fsys, _ui),
 		snapshot.CreateCommand(ctx, fsys, _ui),
+		credential.CreateCommand(ctx, fsys, _ui),
 	}
 	return cmds
 }
@@ -79,6 +81,7 @@ func getUpdateSubcommands(
 		workspace.UpdateCommand(ctx, fsys, _ui),
 		image.UpdateCommand(ctx, fsys, _ui),
 		snapshot.UpdateCommand(ctx, fsys, _ui),
+		credential.UpdateCommand(ctx, fsys, _ui),
 	}
 	return cmds
 }

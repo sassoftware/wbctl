@@ -31,7 +31,7 @@ func Command(
 	return &cmd
 }
 
-// nolint:funlen
+// nolint: funlen, maintidx
 func getSubcommands(
 	ctx context.Context,
 	fsys afero.Fs,
@@ -282,6 +282,22 @@ func getSubcommands(
 			Long: i18n.Format(
 				i18n.CmdGetTypeDescriptionWithName,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.VolumeType)},
+			),
+		},
+		{
+			Use: constants.ClientCredentialsCommandName,
+			Aliases: []string{
+				constants.ClientCredentialCommandName,
+			},
+			Args: cobra.ArbitraryArgs,
+			RunE: newGetFunction(ctx, fsys, _ui, constants.ClientCredentialType),
+			Short: i18n.Format(
+				i18n.CmdGetTypeUsage,
+				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.ClientCredentialType)},
+			),
+			Long: i18n.Format(
+				i18n.CmdGetTypeDescriptionWithName,
+				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.ClientCredentialType)},
 			),
 		},
 	}

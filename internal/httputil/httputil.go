@@ -35,6 +35,20 @@ func MakePostRequestContextFunc(ctx context.Context) func(*url.URL) (*http.Reque
 	}
 }
 
+// MakeDeleteRequestContextFunc builds a DELETE request constructor for the given context.
+func MakeDeleteRequestContextFunc(ctx context.Context) func(*url.URL) (*http.Request, error) {
+	return func(url *url.URL) (*http.Request, error) {
+		return http.NewRequestWithContext(ctx, http.MethodDelete, url.String(), nil)
+	}
+}
+
+// MakePutRequestContextFunc builds a POST request constructor for the given context.
+func MakePutRequestContextFunc(ctx context.Context) func(*url.URL) (*http.Request, error) {
+	return func(url *url.URL) (*http.Request, error) {
+		return http.NewRequestWithContext(ctx, http.MethodPut, url.String(), nil)
+	}
+}
+
 // AddHeaders adds the provided headers to a request.
 func AddHeaders(headers map[string]string, req *http.Request) *http.Request {
 	for k, v := range headers {

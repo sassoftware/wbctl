@@ -200,6 +200,60 @@ func TestMakePostRequest(t *testing.T) {
 	}
 }
 
+func TestMakePutRequest(t *testing.T) {
+	tests := []struct {
+		name           string
+		inputURL       *url.URL
+		expectedMethod string
+		expectedURL    string
+	}{
+		{
+			name:           "creates PUT request with URL and no body",
+			inputURL:       mustParseURL(t, "https://example.com/resources"),
+			expectedMethod: http.MethodPut,
+			expectedURL:    "https://example.com/resources",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req, err := httputil.MakePutRequestContextFunc(context.Background())(tt.inputURL)
+
+			require.NoError(t, err)
+			require.Equal(t, tt.expectedMethod, req.Method)
+			require.Equal(t, tt.expectedURL, req.URL.String())
+			require.Nil(t, req.Body)
+		})
+	}
+}
+
+func TestMakeDeleteRequest(t *testing.T) {
+	tests := []struct {
+		name           string
+		inputURL       *url.URL
+		expectedMethod string
+		expectedURL    string
+	}{
+		{
+			name:           "creates DELETE request with URL",
+			inputURL:       mustParseURL(t, "https://example.com/resources"),
+			expectedMethod: http.MethodDelete,
+			expectedURL:    "https://example.com/resources",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req, err := httputil.MakeDeleteRequestContextFunc(context.Background())(tt.inputURL)
+
+			require.NoError(t, err)
+			require.Equal(t, tt.expectedMethod, req.Method)
+			require.Equal(t, tt.expectedURL, req.URL.String())
+			require.Nil(t, req.Body)
+		})
+	}
+}
+
 func TestMakeURL(t *testing.T) {
 	tests := []struct {
 		name             string

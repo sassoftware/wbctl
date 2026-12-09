@@ -164,19 +164,27 @@ explicitly passed on the command line, into the selected profile.
 
 ## Authentication
 
-`wbctl` supports two OAuth authentication methods selected by `--auth-mode`:
+`wbctl` supports three OAuth authentication methods selected by `--auth-mode`:
 
 1. **Device authorization flow**:
-    - Set `--auth-mode device`
+    - Set `--auth-mode device` and `--organization [my-organization]`.
     - Open the displayed url in your browser to authorize the device with the
-      displayed device code
-    - Example: `wbctl --auth-mode device -e https://workbench.sas.com get workbenches`
+      displayed device code.
+    - Example: `wbctl --auth-mode device --organization my-organization -e https://workbench.sas.com get workbenches`.
 
 2. **PKCE flow**:
    - Set `--auth-mode pkce`
    - Open the displayed url in your browser to authorize with your
      username/password
    - Example: `wbctl --auth-mode pkce -e https://workbench.sas.com get workbeches`
+
+3. **Client credentials flow**:
+  - Set `--auth-mode client-credentials`, `--client-id [client id]`, and
+    `--client-secret [client secret]`. `$WBCLIENTID` and `$WBCLIENTSECRET`
+    environment variables can be used instead of the command line options if
+    desired.
+  - Example: `wbctl --auth-mode client-credentials -e https://workbench.sas.com --client-id my-client-id --client-secret my-client-secret get workbeches`
+  - Example: `WBCLIENTID=my-client-id WBCLIENTSECRET=my-client-secret --auth-mode client-credentials -e https://workbench.sas.com get workbeches`
 
 `--auth-mode device` is the default.
 

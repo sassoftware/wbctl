@@ -491,7 +491,7 @@ func TestExportedFlags(t *testing.T) {
 			name:          "AuthModeFlagDefault",
 			call:          flags.AddAuthModeFlag,
 			viperKey:      constants.AuthModeFlag,
-			expectedValue: "device",
+			expectedValue: "",
 		},
 		{
 			name:          "EndpointFlag",
