@@ -180,7 +180,6 @@ func TestInitCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			fsys := tt.stubFS
 			if fsys == nil {
 				fsys = afero.NewMemMapFs()
@@ -199,10 +198,11 @@ func TestInitCommand(t *testing.T) {
 			}
 
 			stubUI := &stubs.StubUI{AskResponses: tt.askResponses}
-			mockCmd := profileinit.Command(context.Background(), fsys, stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := profileinit.Command(context.Background(), v, fsys, stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(tt.args)
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err = mockCmd.Execute()
 
 			replacements := map[string]string{

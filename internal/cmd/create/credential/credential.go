@@ -24,6 +24,7 @@ import (
 // CreateCommand returns the create client-credential Command.
 func CreateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -31,7 +32,7 @@ func CreateCommand(
 		Use:     constants.ClientCredentialsCommandName,
 		Aliases: []string{constants.ClientCredentialCommandName},
 		Args:    cobra.NoArgs,
-		RunE:    newCreateClientCredentialFunction(ctx, fsys, _ui),
+		RunE:    newCreateClientCredentialFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdCreateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.ClientCredentialType)},
@@ -48,6 +49,7 @@ func CreateCommand(
 // UpdateCommand returns the update client-credential Command.
 func UpdateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -55,7 +57,7 @@ func UpdateCommand(
 		Use:     constants.ClientCredentialsCommandName,
 		Aliases: []string{constants.ClientCredentialCommandName},
 		Args:    cobra.NoArgs,
-		RunE:    newUpdateClientCredentialFunction(ctx, fsys, _ui),
+		RunE:    newUpdateClientCredentialFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdUpdateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.ClientCredentialType)},
@@ -73,6 +75,7 @@ func UpdateCommand(
 // `create client-credential` command.
 func newCreateClientCredentialFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -80,7 +83,6 @@ func newCreateClientCredentialFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {
@@ -124,6 +126,7 @@ func newCreateClientCredentialFunction(
 // `update client-credential` command.
 func newUpdateClientCredentialFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -131,7 +134,6 @@ func newUpdateClientCredentialFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

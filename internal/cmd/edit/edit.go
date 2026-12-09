@@ -87,6 +87,7 @@ var editFunctions = []types.FunctionMetadata[editorF]{
 // newEditFunction creates a new cli.ActionFunc for the edit command.
 func newEditFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 	resourceType string,
@@ -120,7 +121,6 @@ func newEditFunction(
 			msg := i18n.Format(i18n.OnlyOneIDSupported)
 			return errors.New(msg)
 		}
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

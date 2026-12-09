@@ -168,8 +168,6 @@ func TestWhoamiCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
-
 			stubUI := tt.response.stubUI
 			if stubUI == nil {
 				stubUI = &stubs.StubUI{}
@@ -184,10 +182,11 @@ func TestWhoamiCommand(t *testing.T) {
 				err = afero.WriteFile(fsys, tokenFilePath, []byte(tt.input.cacheContent), 0644)
 				require.NoError(t, err)
 			}
-			mockCmd := whoami.Command(context.Background(), fsys, stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := whoami.Command(context.Background(), v, fsys, stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getWhoamiArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err = mockCmd.Execute()
 			if tt.expected.err != "" {
 				require.EqualError(t, err, tt.expected.err)

@@ -12,11 +12,13 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // Command returns the settings Command.
 func Command(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -24,7 +26,7 @@ func Command(
 		Use:     constants.SettingsCommandName,
 		Aliases: []string{constants.SettingCommandName},
 		Args:    cobra.NoArgs,
-		RunE:    newSettingsFunction(ctx, fsys, _ui),
+		RunE:    newSettingsFunction(ctx, v, fsys, _ui),
 		Short:   i18n.Format(i18n.CmdSettingsUsage),
 		Long:    i18n.Format(i18n.CmdSettingsDescription),
 	}

@@ -55,18 +55,17 @@ func TestLogoutCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			t.Setenv(osutil.HomeEnvVar(), t.TempDir())
 
 			stubUI := tt.response.stubUI
 			if stubUI == nil {
 				stubUI = &stubs.StubUI{}
 			}
-
-			mockCmd := logout.Command(context.Background(), afero.NewMemMapFs(), stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := logout.Command(context.Background(), v, afero.NewMemMapFs(), stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getLogoutArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			if tt.expected.err != "" {
 				require.EqualError(t, err, tt.expected.err)

@@ -66,6 +66,12 @@ func getVerbs(desc spec.PathItem) string {
 	if desc.Post != nil {
 		verbs = append(verbs, "POST")
 	}
+	if desc.Put != nil {
+		verbs = append(verbs, "PUT")
+	}
+	if desc.Put != nil {
+		verbs = append(verbs, "DELETE")
+	}
 	return strings.Join(verbs, ", ")
 }
 
@@ -79,6 +85,18 @@ func getDescription(desc spec.PathItem) string {
 	}
 	if desc.Post != nil {
 		d := strings.TrimSpace(desc.Post.Summary)
+		if d != "" {
+			description = append(description, d)
+		}
+	}
+	if desc.Put != nil {
+		d := strings.TrimSpace(desc.Put.Summary)
+		if d != "" {
+			description = append(description, d)
+		}
+	}
+	if desc.Delete != nil {
+		d := strings.TrimSpace(desc.Delete.Summary)
 		if d != "" {
 			description = append(description, d)
 		}

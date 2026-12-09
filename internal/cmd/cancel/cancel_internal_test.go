@@ -65,10 +65,8 @@ func TestNewCancelFunctionErrorPaths(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
-
 			stubUI := &stubs.StubUI{}
-			action := newCancelFunction(context.Background(), afero.NewMemMapFs(), stubUI, tt.input.resourceType)
+			action := newCancelFunction(context.Background(), viper.New(), afero.NewMemMapFs(), stubUI, tt.input.resourceType)
 			err := action(nil, tt.input.resourceIDs)
 			if tt.expected.err != "" {
 				expectedErr := tt.expected.err

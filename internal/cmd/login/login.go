@@ -21,6 +21,7 @@ import (
 // interactively.
 func newLoginFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -28,7 +29,6 @@ func newLoginFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		authMode := ""
 		if v.IsSet(constants.AuthModeFlag) {
 			authMode = v.GetString(constants.AuthModeFlag)

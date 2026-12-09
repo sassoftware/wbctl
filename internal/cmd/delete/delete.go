@@ -73,6 +73,7 @@ var deleteFunctions = []types.FunctionMetadata[deleteF]{
 // newDeleteFunction creates a new cli.ActionFunc for the delete command.
 func newDeleteFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 	resourceType string,
@@ -97,7 +98,6 @@ func newDeleteFunction(
 			)
 			return errors.New(msg + "\n  " + supportedTypesMsg)
 		}
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

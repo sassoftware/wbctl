@@ -78,15 +78,15 @@ func TestVersionCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			stubUI := tt.response.stubUI
 			if stubUI == nil {
 				stubUI = &stubs.StubUI{}
 			}
-			mockCmd := version.Command(context.Background(), afero.NewMemMapFs(), stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := version.Command(context.Background(), v, afero.NewMemMapFs(), stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getVersionArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			require.NoError(t, err)
 			require.ElementsMatch(t, tt.expected.displays, stubUI.Displays)

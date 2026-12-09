@@ -17,12 +17,14 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // newListFunction creates a command action that prints the profiles available
 // in the current config file.
 func newListFunction(
 	_ context.Context,
+	_ *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {

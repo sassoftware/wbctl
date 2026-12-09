@@ -30,6 +30,7 @@ import (
 // current profile.
 func newShowFunction(
 	_ context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -37,7 +38,6 @@ func newShowFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		profileName := v.GetString(constants.ProfileFlag)
 		configPath, _, err := configutil.ResolvePath()
 		if err != nil {

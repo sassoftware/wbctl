@@ -681,7 +681,6 @@ func TestEditCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			srv, hitCounts := stubs.NewStubHTTPServer(t, tt.mockEndpoints)
 			defer srv.Close()
 
@@ -694,10 +693,11 @@ func TestEditCommand(t *testing.T) {
 			if tt.input.fs != nil {
 				fs = tt.input.fs
 			}
-			mockCmd := edit.Command(context.Background(), fs, stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := edit.Command(context.Background(), v, fs, stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getEditArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			replacements := map[string]string{
 				"${PORT}": stubs.Port(t, srv.URL),

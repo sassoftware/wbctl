@@ -259,15 +259,13 @@ func TestNewEditFunctionErrorPaths(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
-
 			stubUI := &stubs.StubUI{}
 			t.Setenv("EDITOR", tt.input.command)
 			fs := afero.NewOsFs()
 			if tt.input.fs != nil {
 				fs = tt.input.fs
 			}
-			action := newEditFunction(context.Background(), fs, stubUI, tt.input.resourceType)
+			action := newEditFunction(context.Background(), viper.New(), fs, stubUI, tt.input.resourceType)
 			err := action(nil, tt.input.resourceIDs)
 			if tt.expected.err != "" {
 				expectedErr := tt.expected.err

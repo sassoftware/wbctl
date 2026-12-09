@@ -79,10 +79,8 @@ func TestNewGetFunctionErrorPaths(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
-
 			stubUI := &stubs.StubUI{}
-			action := newGetFunction(context.Background(), afero.NewMemMapFs(), stubUI, tt.input.resourceType)
+			action := newGetFunction(context.Background(), viper.New(), afero.NewMemMapFs(), stubUI, tt.input.resourceType)
 			err := action(nil, nil)
 			if tt.expected.err != "" {
 				expectedErr := tt.expected.err

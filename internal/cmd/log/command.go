@@ -12,11 +12,13 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // Command returns the log Command.
 func Command(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -26,12 +28,13 @@ func Command(
 		Long:  i18n.Format(i18n.CmdLogDescription),
 		Args:  cobra.NoArgs,
 	}
-	cmd.AddCommand(getSubcommands(ctx, fsys, _ui)...)
+	cmd.AddCommand(getSubcommands(ctx, v, fsys, _ui)...)
 	return cmd
 }
 
 func getSubcommands(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) []*cobra.Command {
@@ -40,7 +43,7 @@ func getSubcommands(
 			Use:     constants.JobSubmissionsCommandName,
 			Aliases: []string{constants.JobSubmissionCommandName},
 			Args:    cobra.MinimumNArgs(1),
-			RunE:    newLogFunction(ctx, fsys, _ui, constants.JobSubmissionType),
+			RunE:    newLogFunction(ctx, v, fsys, _ui, constants.JobSubmissionType),
 			Short: i18n.Format(
 				i18n.CmdLogTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.JobSubmissionType)},
@@ -54,7 +57,7 @@ func getSubcommands(
 			Use:     constants.ImageBuildsCommandName,
 			Aliases: []string{constants.ImageBuildCommandName},
 			Args:    cobra.MinimumNArgs(1),
-			RunE:    newLogFunction(ctx, fsys, _ui, constants.ImageBuildType),
+			RunE:    newLogFunction(ctx, v, fsys, _ui, constants.ImageBuildType),
 			Short: i18n.Format(
 				i18n.CmdLogTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.ImageBuildType)},

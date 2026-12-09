@@ -88,6 +88,7 @@ func TestStateCommands(t *testing.T) {
 		desiredState   string
 		newCommandFunc func(
 			ctx context.Context,
+			v *viper.Viper,
 			fsys afero.Fs,
 			_ui ui.UI,
 		) *cobra.Command
@@ -213,7 +214,6 @@ func TestStateCommands(t *testing.T) {
 	for _, action := range actionTests {
 		for _, tt := range tests {
 			t.Run(action.actionName+" "+tt.name, func(t *testing.T) {
-				defer viper.Reset()
 				srv, hitCounts := stubs.NewStubHTTPServer(
 					t,
 					updateMockEndpointsExpectedDesiredState(action.desiredState, tt.mockEndpoints),
@@ -224,10 +224,11 @@ func TestStateCommands(t *testing.T) {
 				if tt.input.endpoint == "" {
 					tt.input.endpoint = srv.URL
 				}
-				mockCmd := action.newCommandFunc(context.Background(), afero.NewMemMapFs(), stubUI)
-				cmd.AddRootFlags(mockCmd)
+				v := viper.New()
+				mockCmd := action.newCommandFunc(context.Background(), v, afero.NewMemMapFs(), stubUI)
+				cmd.AddRootFlags(v, mockCmd)
 				mockCmd.SetArgs(getStateArgs(tt))
-				mockCmd.PersistentPreRun = flags.BindToViper
+				mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 				err := mockCmd.Execute()
 				replacements := map[string]string{
 					"${PORT}":   stubs.Port(t, srv.URL),

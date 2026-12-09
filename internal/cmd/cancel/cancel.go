@@ -46,6 +46,7 @@ var cancelFunctions = []types.FunctionMetadata[cancelF]{
 // newCancelFunction creates a new cli.ActionFunc for the cancel command.
 func newCancelFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 	resourceType string,
@@ -79,7 +80,6 @@ func newCancelFunction(
 				),
 			)
 		}
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

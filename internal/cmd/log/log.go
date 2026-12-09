@@ -50,6 +50,7 @@ var logFunctions = []types.FunctionMetadata[logF]{
 // newLogFunction creates a new cli.ActionFunc for the delete command.
 func newLogFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 	resourceType string,
@@ -83,7 +84,6 @@ func newLogFunction(
 				),
 			)
 		}
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

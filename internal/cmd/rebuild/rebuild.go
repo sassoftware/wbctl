@@ -44,6 +44,7 @@ var rebuildFunctions = []types.FunctionMetadata[rebuildF]{
 // newRebuildFunction creates a new cli.ActionFunc for the stop command.
 func newRebuildFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 	resourceType string,
@@ -76,7 +77,6 @@ func newRebuildFunction(
 			)
 			return errors.New(msg + "\n  " + supportedTypesMsg)
 		}
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

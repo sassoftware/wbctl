@@ -28,6 +28,7 @@ import (
 // CreateCommand returns the create job Command.
 func CreateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -35,7 +36,7 @@ func CreateCommand(
 		Use:     constants.JobCommandName,
 		Aliases: []string{constants.JobsCommandName},
 		Args:    cobra.NoArgs,
-		RunE:    newCreateJobFunction(ctx, fsys, _ui),
+		RunE:    newCreateJobFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdCreateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.JobType)},
@@ -66,6 +67,7 @@ func CreateCommand(
 // UpdateCommand returns the update job Command.
 func UpdateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -73,7 +75,7 @@ func UpdateCommand(
 		Use:     constants.JobsCommandName,
 		Aliases: []string{constants.JobCommandName},
 		Args:    cobra.ArbitraryArgs,
-		RunE:    newUpdateJobFunction(ctx, fsys, _ui),
+		RunE:    newUpdateJobFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdUpdateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.JobType)},
@@ -104,6 +106,7 @@ func UpdateCommand(
 // command.
 func newCreateJobFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -111,7 +114,6 @@ func newCreateJobFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {
@@ -142,6 +144,7 @@ func newCreateJobFunction(
 // command.
 func newUpdateJobFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -149,7 +152,6 @@ func newUpdateJobFunction(
 		_ *cobra.Command,
 		args []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

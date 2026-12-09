@@ -27,6 +27,7 @@ import (
 // CreateCommand returns the create job-submission command.
 func CreateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -34,7 +35,7 @@ func CreateCommand(
 		Use:     constants.JobSubmissionCommandName,
 		Aliases: []string{constants.JobSubmissionsCommandName},
 		Args:    cobra.NoArgs,
-		RunE:    newCreateJobSubmissionFunction(ctx, fsys, _ui),
+		RunE:    newCreateJobSubmissionFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdCreateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.JobSubmissionType)},
@@ -58,6 +59,7 @@ func CreateCommand(
 // StartCommand returns the start job command.
 func StartCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -65,7 +67,7 @@ func StartCommand(
 		Use:     constants.JobsCommandName,
 		Aliases: []string{constants.JobCommandName},
 		Args:    cobra.MinimumNArgs(1),
-		RunE:    newStartJobFunction(ctx, fsys, _ui),
+		RunE:    newStartJobFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdStartTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.JobSubmissionType)},
@@ -88,14 +90,14 @@ func StartCommand(
 // command.
 func newStartJobFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) func(cmd *cobra.Command, args []string) error {
 	return func(cmd *cobra.Command, args []string) error {
-		v := viper.GetViper()
 		for _, arg := range args {
 			v.Set(constants.JobIDFlag, arg)
-			err := newCreateJobSubmissionFunction(ctx, fsys, _ui)(cmd, args)
+			err := newCreateJobSubmissionFunction(ctx, v, fsys, _ui)(cmd, args)
 			if err != nil {
 				return err
 			}
@@ -108,6 +110,7 @@ func newStartJobFunction(
 // create job command.
 func newCreateJobSubmissionFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -115,7 +118,6 @@ func newCreateJobSubmissionFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

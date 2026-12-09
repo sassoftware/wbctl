@@ -30,6 +30,7 @@ import (
 // newAPIFunction creates a new cli.ActionFunc for the delete command.
 func newAPIFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) types.ActionFunc {
@@ -37,7 +38,6 @@ func newAPIFunction(
 		_ *cobra.Command,
 		args []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {
@@ -120,6 +120,10 @@ func callAPI(
 		resources, err = result.Split(workbench.Get[any](ctx, svc, endpoint, query))
 	case http.MethodPost:
 		resources, err = result.Split(workbench.Post[any](ctx, svc, endpoint, body))
+	case http.MethodPut:
+		resources, err = result.Split(workbench.Put[any](ctx, svc, endpoint, body))
+	case http.MethodDelete:
+		err = workbench.Delete(ctx, svc, endpoint)
 	default:
 		return errors.New(i18n.Format(i18n.UnsupportedMethod, i18n.A{"method": method}))
 	}
@@ -127,7 +131,7 @@ func callAPI(
 		return err
 	}
 	response, err := result.Split(jsonutils.ToJSON(resources))
-	if err == nil {
+	if err == nil && resources != nil {
 		_ui.Display(response)
 	}
 	return err
@@ -151,6 +155,20 @@ func addLinksToSwaggerResources(resources workbench.API, links auth0admin.API) w
 			}
 		case http.MethodPost:
 			item.Post = &spec.Operation{
+				OperationProps: spec.OperationProps{
+					Summary:     link.Title,
+					Description: link.Title,
+				},
+			}
+		case http.MethodPut:
+			item.Put = &spec.Operation{
+				OperationProps: spec.OperationProps{
+					Summary:     link.Title,
+					Description: link.Title,
+				},
+			}
+		case http.MethodDelete:
+			item.Delete = &spec.Operation{
 				OperationProps: spec.OperationProps{
 					Summary:     link.Title,
 					Description: link.Title,

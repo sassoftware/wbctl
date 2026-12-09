@@ -14,11 +14,13 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // Command returns the profile Command.
 func Command(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -30,9 +32,9 @@ func Command(
 		Args:    cobra.NoArgs,
 	}
 	cmd.AddCommand([]*cobra.Command{
-		profileinit.Command(ctx, fsys, _ui),
-		profilelist.Command(ctx, fsys, _ui),
-		profileshow.Command(ctx, fsys, _ui),
+		profileinit.Command(ctx, v, fsys, _ui),
+		profilelist.Command(ctx, v, fsys, _ui),
+		profileshow.Command(ctx, v, fsys, _ui),
 	}...)
 	return cmd
 }

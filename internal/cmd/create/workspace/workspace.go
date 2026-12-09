@@ -31,6 +31,7 @@ import (
 // CreateCommand returns the create workspace Command.
 func CreateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -42,7 +43,7 @@ func CreateCommand(
 			constants.WorkspacesCommandName,
 		},
 		Args: cobra.NoArgs,
-		RunE: newCreateWorkspaceFunction(ctx, fsys, _ui),
+		RunE: newCreateWorkspaceFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdCreateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.VolumeType)},
@@ -68,6 +69,7 @@ func CreateCommand(
 // UpdateCommand returns the update workspace Command.
 func UpdateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -79,7 +81,7 @@ func UpdateCommand(
 			constants.WorkspacesCommandName,
 		},
 		Args: cobra.ArbitraryArgs,
-		RunE: newUpdateWorkspaceFunction(ctx, fsys, _ui),
+		RunE: newUpdateWorkspaceFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdUpdateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.VolumeType)},
@@ -103,6 +105,7 @@ func UpdateCommand(
 // workspace` command.
 func newCreateWorkspaceFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -110,7 +113,6 @@ func newCreateWorkspaceFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {
@@ -141,6 +143,7 @@ func newCreateWorkspaceFunction(
 // workspace` command.
 func newUpdateWorkspaceFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -148,7 +151,6 @@ func newUpdateWorkspaceFunction(
 		_ *cobra.Command,
 		args []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

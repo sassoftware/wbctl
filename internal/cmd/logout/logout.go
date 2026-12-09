@@ -18,6 +18,7 @@ import (
 // access token. Any required value not supplied via flags is prompted for
 // interactively.
 func newLogoutFunction(
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -25,7 +26,6 @@ func newLogoutFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		endpoint = promptForMissing(_ui, endpoint)
 		return auth.RemoveAccessToken(

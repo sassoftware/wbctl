@@ -18,12 +18,14 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // CreateCommand returns the create Command.
 // nolint:revive
 func CreateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -33,13 +35,14 @@ func CreateCommand(
 		Long:  i18n.Format(i18n.CmdCreateDescription),
 		Args:  cobra.NoArgs,
 	}
-	cmd.AddCommand(getCreateSubcommands(ctx, fsys, _ui)...)
+	cmd.AddCommand(getCreateSubcommands(ctx, v, fsys, _ui)...)
 	return &cmd
 }
 
 // UpdateCommand returns the update Command.
 func UpdateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -49,39 +52,41 @@ func UpdateCommand(
 		Long:  i18n.Format(i18n.CmdUpdateDescription),
 		Args:  cobra.NoArgs,
 	}
-	cmd.AddCommand(getUpdateSubcommands(ctx, fsys, _ui)...)
+	cmd.AddCommand(getUpdateSubcommands(ctx, v, fsys, _ui)...)
 	return &cmd
 }
 
 func getCreateSubcommands(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) []*cobra.Command {
 	cmds := []*cobra.Command{
-		job.CreateCommand(ctx, fsys, _ui),
-		job_submission.CreateCommand(ctx, fsys, _ui),
-		workbench.CreateCommand(ctx, fsys, _ui),
-		workspace.CreateCommand(ctx, fsys, _ui),
-		image.CreateCommand(ctx, fsys, _ui),
-		snapshot.CreateCommand(ctx, fsys, _ui),
-		credential.CreateCommand(ctx, fsys, _ui),
+		job.CreateCommand(ctx, v, fsys, _ui),
+		job_submission.CreateCommand(ctx, v, fsys, _ui),
+		workbench.CreateCommand(ctx, v, fsys, _ui),
+		workspace.CreateCommand(ctx, v, fsys, _ui),
+		image.CreateCommand(ctx, v, fsys, _ui),
+		snapshot.CreateCommand(ctx, v, fsys, _ui),
+		credential.CreateCommand(ctx, v, fsys, _ui),
 	}
 	return cmds
 }
 
 func getUpdateSubcommands(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) []*cobra.Command {
 	cmds := []*cobra.Command{
-		job.UpdateCommand(ctx, fsys, _ui),
-		workbench.UpdateCommand(ctx, fsys, _ui),
-		workspace.UpdateCommand(ctx, fsys, _ui),
-		image.UpdateCommand(ctx, fsys, _ui),
-		snapshot.UpdateCommand(ctx, fsys, _ui),
-		credential.UpdateCommand(ctx, fsys, _ui),
+		job.UpdateCommand(ctx, v, fsys, _ui),
+		workbench.UpdateCommand(ctx, v, fsys, _ui),
+		workspace.UpdateCommand(ctx, v, fsys, _ui),
+		image.UpdateCommand(ctx, v, fsys, _ui),
+		snapshot.UpdateCommand(ctx, v, fsys, _ui),
+		credential.UpdateCommand(ctx, v, fsys, _ui),
 	}
 	return cmds
 }

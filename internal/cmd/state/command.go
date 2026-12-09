@@ -14,11 +14,13 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // StopCommand returns the stop Command.
 func StopCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -28,13 +30,14 @@ func StopCommand(
 		Long:  i18n.Format(i18n.CmdStopDescription),
 		Args:  cobra.NoArgs,
 	}
-	cmd.AddCommand(getStopSubcommands(ctx, fsys, _ui)...)
+	cmd.AddCommand(getStopSubcommands(ctx, v, fsys, _ui)...)
 	return cmd
 }
 
 // StartCommand returns the start Command.
 func StartCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -44,18 +47,19 @@ func StartCommand(
 		Long:  i18n.Format(i18n.CmdStartDescription),
 		Args:  cobra.NoArgs,
 	}
-	cmd.AddCommand(getStartSubcommands(ctx, fsys, _ui)...)
+	cmd.AddCommand(getStartSubcommands(ctx, v, fsys, _ui)...)
 	return cmd
 }
 
 func getStopSubcommands(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) []*cobra.Command {
 	return []*cobra.Command{
-		StopWorkbenchesCommand(ctx, fsys, _ui),
-		cancel.CancelJobSubmissionCommand(ctx, fsys, _ui),
+		StopWorkbenchesCommand(ctx, v, fsys, _ui),
+		cancel.CancelJobSubmissionCommand(ctx, v, fsys, _ui),
 	}
 }
 
@@ -63,6 +67,7 @@ func getStopSubcommands(
 // nolint:revive
 func StopWorkbenchesCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -70,7 +75,7 @@ func StopWorkbenchesCommand(
 		Use:     constants.WorkbenchesCommandName,
 		Aliases: []string{constants.WorkbenchCommandName},
 		Args:    cobra.MinimumNArgs(1),
-		RunE:    newUpdateStateFunction(ctx, fsys, _ui, constants.WorkbenchType, constants.DesiredStateStopped),
+		RunE:    newUpdateStateFunction(ctx, v, fsys, _ui, constants.WorkbenchType, constants.DesiredStateStopped),
 		Short: i18n.Format(
 			i18n.CmdStopTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.WorkbenchType)},
@@ -84,12 +89,13 @@ func StopWorkbenchesCommand(
 
 func getStartSubcommands(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) []*cobra.Command {
 	return []*cobra.Command{
-		StartWorkbenchesCommand(ctx, fsys, _ui),
-		job_submission.StartCommand(ctx, fsys, _ui),
+		StartWorkbenchesCommand(ctx, v, fsys, _ui),
+		job_submission.StartCommand(ctx, v, fsys, _ui),
 	}
 }
 
@@ -97,6 +103,7 @@ func getStartSubcommands(
 // nolint:revive
 func StartWorkbenchesCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -104,7 +111,7 @@ func StartWorkbenchesCommand(
 		Use:     constants.WorkbenchesCommandName,
 		Aliases: []string{constants.WorkbenchCommandName},
 		Args:    cobra.MinimumNArgs(1),
-		RunE:    newUpdateStateFunction(ctx, fsys, _ui, constants.WorkbenchType, constants.DesiredStateRunning),
+		RunE:    newUpdateStateFunction(ctx, v, fsys, _ui, constants.WorkbenchType, constants.DesiredStateRunning),
 		Short: i18n.Format(
 			i18n.CmdStartTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.WorkbenchType)},

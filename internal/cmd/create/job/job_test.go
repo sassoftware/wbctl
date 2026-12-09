@@ -813,7 +813,6 @@ func TestCreateJobCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			t.Setenv(osutil.HomeEnvVar(), t.TempDir())
 
 			srv, hitCounts := stubs.NewStubHTTPServer(t, tt.mockEndpoints)
@@ -828,10 +827,11 @@ func TestCreateJobCommand(t *testing.T) {
 			if tt.input.endpoint == "" {
 				tt.input.endpoint = srv.URL
 			}
-			mockCmd := job.CreateCommand(context.Background(), fsys, stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := job.CreateCommand(context.Background(), v, fsys, stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getCreateArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			replacements := map[string]string{
 				"${PORT}": stubs.Port(t, srv.URL),
@@ -1179,7 +1179,6 @@ func TestUpdateJobCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			t.Setenv(osutil.HomeEnvVar(), t.TempDir())
 			srv, hitCounts := stubs.NewStubHTTPServer(t, tt.mockEndpoints)
 			defer srv.Close()
@@ -1193,10 +1192,11 @@ func TestUpdateJobCommand(t *testing.T) {
 			if tt.input.endpoint == "" {
 				tt.input.endpoint = srv.URL
 			}
-			mockCmd := job.UpdateCommand(context.Background(), fsys, stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := job.UpdateCommand(context.Background(), v, fsys, stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getUpdateArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			replacements := map[string]string{
 				"${PORT}": stubs.Port(t, srv.URL),

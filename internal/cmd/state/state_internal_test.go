@@ -81,11 +81,11 @@ func TestNewUpdateStateFunctionErrorPaths(t *testing.T) {
 	for _, actionTest := range actionTests {
 		for _, tt := range tests {
 			t.Run(actionTest.actionName+" "+tt.name, func(t *testing.T) {
-				defer viper.Reset()
-
 				stubUI := &stubs.StubUI{}
+				v := viper.New()
 				action := newUpdateStateFunction(
 					context.Background(),
+					v,
 					afero.NewMemMapFs(),
 					stubUI,
 					tt.input.resourceType,

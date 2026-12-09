@@ -29,6 +29,7 @@ import (
 // CreateCommand returns the create snapshot Command.
 func CreateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -36,7 +37,7 @@ func CreateCommand(
 		Use:     constants.SnapshotCommandName,
 		Aliases: []string{constants.SnapshotsCommandName},
 		Args:    cobra.NoArgs,
-		RunE:    newCreateSnapshotFunction(ctx, fsys, _ui),
+		RunE:    newCreateSnapshotFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdCreateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.SnapshotType)},
@@ -58,6 +59,7 @@ func CreateCommand(
 // UpdateCommand returns the update snapshot Command.
 func UpdateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -65,7 +67,7 @@ func UpdateCommand(
 		Use:     constants.SnapshotsCommandName,
 		Aliases: []string{constants.SnapshotCommandName},
 		Args:    cobra.ArbitraryArgs,
-		RunE:    newUpdateSnapshotFunction(ctx, fsys, _ui),
+		RunE:    newUpdateSnapshotFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdUpdateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.SnapshotType)},
@@ -87,6 +89,7 @@ func UpdateCommand(
 // snapshot` command.
 func newCreateSnapshotFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -94,7 +97,6 @@ func newCreateSnapshotFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {
@@ -125,6 +127,7 @@ func newCreateSnapshotFunction(
 // snapshot` command.
 func newUpdateSnapshotFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -132,7 +135,6 @@ func newUpdateSnapshotFunction(
 		_ *cobra.Command,
 		args []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {
