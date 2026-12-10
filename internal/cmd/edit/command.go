@@ -12,11 +12,13 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // Command returns the edit Command.
 func Command(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -26,12 +28,13 @@ func Command(
 		Long:  i18n.Format(i18n.CmdEditDescription),
 		Args:  cobra.NoArgs,
 	}
-	cmd.AddCommand(getSubcommands(ctx, fsys, _ui)...)
+	cmd.AddCommand(getSubcommands(ctx, v, fsys, _ui)...)
 	return &cmd
 }
 
 func getSubcommands(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) []*cobra.Command {
@@ -39,7 +42,7 @@ func getSubcommands(
 		{
 			Use:  constants.JobCommandName,
 			Args: cobra.ExactArgs(1),
-			RunE: newEditFunction(ctx, fsys, _ui, constants.JobType),
+			RunE: newEditFunction(ctx, v, fsys, _ui, constants.JobType),
 			Short: i18n.Format(
 				i18n.CmdEditTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.JobType)},
@@ -52,7 +55,7 @@ func getSubcommands(
 		{
 			Use:  constants.WorkbenchCommandName,
 			Args: cobra.ExactArgs(1),
-			RunE: newEditFunction(ctx, fsys, _ui, constants.WorkbenchType),
+			RunE: newEditFunction(ctx, v, fsys, _ui, constants.WorkbenchType),
 			Short: i18n.Format(
 				i18n.CmdEditTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.WorkbenchType)},
@@ -68,7 +71,7 @@ func getSubcommands(
 				constants.WorkspaceCommandName,
 			},
 			Args: cobra.ExactArgs(1),
-			RunE: newEditFunction(ctx, fsys, _ui, constants.VolumeType),
+			RunE: newEditFunction(ctx, v, fsys, _ui, constants.VolumeType),
 			Short: i18n.Format(
 				i18n.CmdEditTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.VolumeType)},
@@ -81,7 +84,7 @@ func getSubcommands(
 		{
 			Use:  constants.ImageCommandName,
 			Args: cobra.ExactArgs(1),
-			RunE: newEditFunction(ctx, fsys, _ui, constants.ImageType),
+			RunE: newEditFunction(ctx, v, fsys, _ui, constants.ImageType),
 			Short: i18n.Format(
 				i18n.CmdEditTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.ImageType)},
@@ -94,7 +97,7 @@ func getSubcommands(
 		{
 			Use:  constants.SnapshotCommandName,
 			Args: cobra.ExactArgs(1),
-			RunE: newEditFunction(ctx, fsys, _ui, constants.SnapshotType),
+			RunE: newEditFunction(ctx, v, fsys, _ui, constants.SnapshotType),
 			Short: i18n.Format(
 				i18n.CmdEditTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.SnapshotType)},

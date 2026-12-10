@@ -505,12 +505,12 @@ func AddClientSecretFlag(cmd *cobra.Command) {
 }
 
 // AddVerboseFlag adds the persistent verbose flag to the command.
-func AddVerboseFlag(cmd *cobra.Command) {
+func AddVerboseFlag(v *viper.Viper, cmd *cobra.Command) {
 	cmd.PersistentFlags().BoolFuncP(
 		constants.VerboseFlag,
 		constants.VerboseShortFlag,
 		i18n.Format(i18n.FlagVerboseUsage),
-		logutil.UpdateLevel,
+		logutil.UpdateLevelFunc(v),
 	)
 }
 
@@ -526,15 +526,24 @@ func AddProfileFlag(cmd *cobra.Command) {
 
 // BindToViper binds all the flags to viper. This cannot be done when the flags
 // are created because multiple commands have the same flags and viper maintains
-// a flat list. This means that `viper.GetString("name")` will look in the last
+// a flat list. This means that `v.GetString("name")` will look in the last
 // `--name` flag that was defined, not the name flag for the current command.
 func BindToViper(
+	v *viper.Viper,
 	cmd *cobra.Command,
 	_ []string,
 ) {
-	// viper.BindPFlags always returns nil
-	_ = viper.BindPFlags(cmd.Flags())
+	// v.BindPFlags always returns nil
+	_ = v.BindPFlags(cmd.Flags())
 	// BindEnv can only fail if given zero arguments.
-	_ = viper.BindEnv(constants.ClientIDFlag, constants.ClientIDEnvVar)
-	_ = viper.BindEnv(constants.ClientSecretFlag, constants.ClientSecretEnvVar)
+	_ = v.BindEnv(constants.ClientIDFlag, constants.ClientIDEnvVar)
+	_ = v.BindEnv(constants.ClientSecretFlag, constants.ClientSecretEnvVar)
+}
+
+// BindToViperPreRun returns a function appropriate for Cobra commnand's PreRun
+// that binds the given viper instance to that command's arguments.
+func BindToViperPreRun(v *viper.Viper) func(cmd *cobra.Command, args []string) {
+	return func(cmd *cobra.Command, args []string) {
+		BindToViper(v, cmd, args)
+	}
 }

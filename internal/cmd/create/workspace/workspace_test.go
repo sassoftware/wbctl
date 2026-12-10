@@ -608,7 +608,6 @@ func TestCreateWorkspaceCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			t.Setenv(osutil.HomeEnvVar(), t.TempDir())
 
 			srv, hitCounts := stubs.NewStubHTTPServer(t, tt.mockEndpoints)
@@ -623,10 +622,11 @@ func TestCreateWorkspaceCommand(t *testing.T) {
 			if tt.input.endpoint == "" {
 				tt.input.endpoint = srv.URL
 			}
-			mockCmd := workspace.CreateCommand(context.Background(), fsys, stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := workspace.CreateCommand(context.Background(), v, fsys, stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getCreateArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			replacements := map[string]string{
 				"${PORT}": stubs.Port(t, srv.URL),
@@ -914,7 +914,6 @@ func TestUpdateWorkspaceCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			t.Setenv(osutil.HomeEnvVar(), t.TempDir())
 
 			srv, hitCounts := stubs.NewStubHTTPServer(t, tt.mockEndpoints)
@@ -929,10 +928,11 @@ func TestUpdateWorkspaceCommand(t *testing.T) {
 			if tt.input.endpoint == "" {
 				tt.input.endpoint = srv.URL
 			}
-			mockCmd := workspace.UpdateCommand(context.Background(), fsys, stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := workspace.UpdateCommand(context.Background(), v, fsys, stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getUpdateArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			replacements := map[string]string{
 				"${PORT}": stubs.Port(t, srv.URL),

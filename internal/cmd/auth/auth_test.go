@@ -137,14 +137,16 @@ func TestGetAccessTokens(t *testing.T) {
 				tt.input.endpoint = srv.URL
 			}
 
+			v := viper.New()
 			stubUI := &stubs.StubUI{}
 			_ = bindFlags(
 				t,
 				tt,
+				v,
 			)
 			accessToken, csrfToken, err := auth.GetAccessTokens(
 				context.Background(),
-				viper.GetViper(),
+				v,
 				stubUI,
 				afero.NewMemMapFs(),
 			)
@@ -186,10 +188,11 @@ func TestGetAccessTokens(t *testing.T) {
 func bindFlags(
 	t *testing.T,
 	tt authTestCase,
+	v *viper.Viper,
 ) *cobra.Command {
 	t.Helper()
 	mockCmd := &cobra.Command{}
-	cmd.AddRootFlags(mockCmd)
+	cmd.AddRootFlags(v, mockCmd)
 	args := []string{}
 	if tt.input.authMode != "" {
 		args = append(args, "--"+constants.AuthModeFlag, tt.input.authMode)
@@ -204,7 +207,7 @@ func bindFlags(
 		args = append(args, "--"+constants.OrganizationFlag, tt.input.organization)
 	}
 	require.NoError(t, mockCmd.ParseFlags(args))
-	flags.BindToViper(mockCmd, args)
+	flags.BindToViper(v, mockCmd, args)
 	return mockCmd
 }
 

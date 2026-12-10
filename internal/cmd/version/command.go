@@ -12,11 +12,13 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // Command returns the login Command.
 func Command(
 	_ context.Context,
+	v *viper.Viper,
 	_ afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -25,7 +27,7 @@ func Command(
 		Short: i18n.Format(i18n.CmdVersionUsage),
 		Long:  i18n.Format(i18n.CmdVersionDescription),
 		Args:  cobra.NoArgs,
-		RunE:  newVersionFunction(_ui),
+		RunE:  newVersionFunction(v, _ui),
 	}
 	flags.AddOutputFlag(cmd)
 	return cmd

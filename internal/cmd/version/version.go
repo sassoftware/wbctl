@@ -30,6 +30,7 @@ type clientVersion struct {
 // newVersionFunction creates a command action that prints the current version
 // of wbctl.
 func newVersionFunction(
+	v *viper.Viper,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
 	return func(
@@ -50,7 +51,6 @@ func newVersionFunction(
 					debugutil.GetSetting(buildInfo.Settings, constants.BuildSettingGOARCHKey),
 			},
 		}
-		v := viper.GetViper()
 		if constants.JSONOutputValue == v.GetString(constants.OutputFlag) {
 			response, err := wbctljson.MakeMarshaler[version](wbctljson.ViewOptions)(ver)
 			if err == nil {

@@ -29,6 +29,7 @@ import (
 // CreateCommand returns the create image Command.
 func CreateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -36,7 +37,7 @@ func CreateCommand(
 		Use:     constants.ImageCommandName,
 		Aliases: []string{constants.ImagesCommandName},
 		Args:    cobra.NoArgs,
-		RunE:    newCreateImageFunction(ctx, fsys, _ui),
+		RunE:    newCreateImageFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdCreateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.ImageType)},
@@ -62,6 +63,7 @@ func CreateCommand(
 // UpdateCommand returns the update image Command.
 func UpdateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -69,7 +71,7 @@ func UpdateCommand(
 		Use:     constants.ImagesCommandName,
 		Aliases: []string{constants.ImageCommandName},
 		Args:    cobra.ArbitraryArgs,
-		RunE:    newUpdateImageFunction(ctx, fsys, _ui),
+		RunE:    newUpdateImageFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdUpdateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.ImageType)},
@@ -95,6 +97,7 @@ func UpdateCommand(
 // command.
 func newCreateImageFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -102,7 +105,6 @@ func newCreateImageFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {
@@ -133,6 +135,7 @@ func newCreateImageFunction(
 // command.
 func newUpdateImageFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -140,7 +143,6 @@ func newUpdateImageFunction(
 		_ *cobra.Command,
 		args []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

@@ -192,7 +192,6 @@ func TestCreateClientCredentialsCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			t.Setenv(osutil.HomeEnvVar(), t.TempDir())
 
 			srv, hitCounts := stubs.NewStubHTTPServer(t, tt.mockEndpoints)
@@ -203,10 +202,11 @@ func TestCreateClientCredentialsCommand(t *testing.T) {
 			if tt.input.endpoint == "" {
 				tt.input.endpoint = srv.URL
 			}
-			mockCmd := credential.CreateCommand(context.Background(), fsys, stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := credential.CreateCommand(context.Background(), v, fsys, stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getCreateArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			replacements := map[string]string{
 				"${PORT}": stubs.Port(t, srv.URL),
@@ -342,7 +342,6 @@ func TestUpdateJobCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			t.Setenv(osutil.HomeEnvVar(), t.TempDir())
 			srv, hitCounts := stubs.NewStubHTTPServer(t, tt.mockEndpoints)
 			defer srv.Close()
@@ -352,10 +351,11 @@ func TestUpdateJobCommand(t *testing.T) {
 			if tt.input.endpoint == "" {
 				tt.input.endpoint = srv.URL
 			}
-			mockCmd := credential.UpdateCommand(context.Background(), fsys, stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := credential.UpdateCommand(context.Background(), v, fsys, stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getUpdateArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			replacements := map[string]string{
 				"${PORT}": stubs.Port(t, srv.URL),

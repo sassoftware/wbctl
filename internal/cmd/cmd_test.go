@@ -34,7 +34,8 @@ func commandNames(commands []*cobra.Command) []string {
 func TestCreateRoot(t *testing.T) {
 	fs := afero.NewMemMapFs()
 	stubUI := &stubs.StubUI{}
-	app := cmd.CreateApp(context.Background(), fs, stubUI)
+	v := viper.New()
+	app := cmd.CreateApp(context.Background(), v, fs, stubUI)
 	require.NotNil(t, app)
 	expected := []string{
 		constants.GetCommandName,
@@ -172,10 +173,9 @@ func TestRootCommand(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			fs := afero.NewMemMapFs()
-			viper.SetFs(fs)
-			defer viper.Reset()
+			v := viper.New()
+			v.SetFs(fs)
 			stubUI := &stubs.StubUI{}
 			configPath := ""
 			home := ""
@@ -196,7 +196,7 @@ func TestRootCommand(t *testing.T) {
 				configPath = ""
 			}
 			t.Setenv("WBCONFIG", configPath)
-			app := cmd.CreateApp(context.Background(), fs, stubUI)
+			app := cmd.CreateApp(context.Background(), v, fs, stubUI)
 			require.NotNil(t, app)
 			app.SetArgs([]string{})
 			err := app.PersistentPreRunE(app, app.Flags().Args())
@@ -209,9 +209,9 @@ func TestRootCommand(t *testing.T) {
 				require.Equal(t, expectedErr, actualErr)
 			} else {
 				require.NoError(t, err)
-				require.Equal(t, tt.endpoint, viper.GetString("endpoint"))
-				require.Equal(t, tt.user, viper.GetString("user"))
-				require.Equal(t, tt.password, viper.GetString("password"))
+				require.Equal(t, tt.endpoint, v.GetString("endpoint"))
+				require.Equal(t, tt.user, v.GetString("user"))
+				require.Equal(t, tt.password, v.GetString("password"))
 			}
 			require.Equal(t, tt.expectedLogLevel, logutil.GetLevel())
 		})
@@ -276,12 +276,12 @@ func TestVerboseFlag(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
-			defer func() { _ = logutil.UpdateLevel("false") }()
+			v := viper.NewWithOptions(viper.WithLogger(logutil.GetLogger()))
+			defer func() { _ = logutil.UpdateLevelFunc(v)("false") }()
 			fs := afero.NewMemMapFs()
-			viper.SetFs(fs)
+			v.SetFs(fs)
 			stubUI := &stubs.StubUI{}
-			app := cmd.CreateApp(context.Background(), fs, stubUI)
+			app := cmd.CreateApp(context.Background(), v, fs, stubUI)
 			require.NotNil(t, app)
 			app.SetArgs(tt.args)
 			err := app.ParseFlags(tt.args)
@@ -371,8 +371,6 @@ func TestProfileFlag(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
-
 			fsys := stubs.StubFS{Fs: afero.NewMemMapFs()}
 			home, err := afero.TempDir(fsys, "", "")
 			require.NoError(t, err)
@@ -382,16 +380,17 @@ func TestProfileFlag(t *testing.T) {
 				err = afero.WriteFile(fsys, tokenFilePath, []byte(tt.input.configContent), 0644)
 				require.NoError(t, err)
 			}
-			viper.SetFs(fsys)
+			v := viper.New()
+			v.SetFs(fsys)
 			stubUI := &stubs.StubUI{}
-			app := cmd.CreateApp(context.Background(), fsys, stubUI)
+			app := cmd.CreateApp(context.Background(), v, fsys, stubUI)
 			require.NotNil(t, app)
 			app.SetArgs(tt.input.args)
 			err = app.ParseFlags(tt.input.args)
 			require.NoError(t, err)
 			err = app.PersistentPreRunE(app, app.Flags().Args())
 			require.NoError(t, err)
-			require.Equal(t, tt.expected.endpoint, viper.GetString("endpoint"))
+			require.Equal(t, tt.expected.endpoint, v.GetString("endpoint"))
 			require.Equal(t, tt.expected.verbose, logutil.GetLevel())
 		})
 	}

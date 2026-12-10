@@ -585,19 +585,6 @@ func TestExportedFlags(t *testing.T) {
 			expectedValue: "",
 		},
 		{
-			name:          "VerboseFlag",
-			call:          flags.AddVerboseFlag,
-			args:          []string{"--" + constants.VerboseFlag},
-			viperKey:      constants.VerboseFlag,
-			expectedValue: logutil.LevelInfo,
-		},
-		{
-			name:          "VerboseFlagDefault",
-			call:          flags.AddVerboseFlag,
-			viperKey:      constants.VerboseFlag,
-			expectedValue: "",
-		},
-		{
 			name:          "ProfileFlag",
 			call:          flags.AddProfileFlag,
 			args:          []string{"--" + constants.ProfileFlag, "profile-value"},
@@ -614,15 +601,54 @@ func TestExportedFlags(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
-			defer func() { _ = logutil.UpdateLevel("silent") }()
+			v := viper.New()
+			defer func() { _ = logutil.UpdateLevelFunc(v)("silent") }()
 			mockCmd := &cobra.Command{Run: func(_ *cobra.Command, _ []string) {}}
 			tt.call(mockCmd)
 			mockCmd.SetArgs(tt.args)
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			require.NoError(t, err)
-			actual := viper.Get(tt.viperKey)
+			actual := v.Get(tt.viperKey)
+			require.Equal(t, tt.expectedValue, actual)
+		})
+	}
+}
+
+func TestExportedVerboseFlags(t *testing.T) {
+	tests := []struct {
+		name          string
+		call          func(*viper.Viper, *cobra.Command)
+		args          []string
+		viperKey      string
+		expectedValue any
+	}{
+		{
+			name:          "VerboseFlag",
+			call:          flags.AddVerboseFlag,
+			args:          []string{"--" + constants.VerboseFlag},
+			viperKey:      constants.VerboseFlag,
+			expectedValue: logutil.LevelInfo,
+		},
+		{
+			name:          "VerboseFlagDefault",
+			call:          flags.AddVerboseFlag,
+			viperKey:      constants.VerboseFlag,
+			expectedValue: "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			v := viper.New()
+			defer func() { _ = logutil.UpdateLevelFunc(v)("silent") }()
+			mockCmd := &cobra.Command{Run: func(_ *cobra.Command, _ []string) {}}
+			tt.call(v, mockCmd)
+			mockCmd.SetArgs(tt.args)
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
+			err := mockCmd.Execute()
+			require.NoError(t, err)
+			actual := v.Get(tt.viperKey)
 			require.Equal(t, tt.expectedValue, actual)
 		})
 	}

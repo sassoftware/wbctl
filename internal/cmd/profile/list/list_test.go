@@ -68,7 +68,6 @@ func TestListCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			home := "/home/user"
 			if tt.noHome {
 				home = ""
@@ -86,10 +85,11 @@ func TestListCommand(t *testing.T) {
 			}
 
 			stubUI := &stubs.StubUI{}
-			mockCmd := profilelist.Command(context.Background(), fsys, stubUI)
+			v := viper.New()
+			mockCmd := profilelist.Command(context.Background(), v, fsys, stubUI)
 			mockCmd.SetArgs([]string{})
-			cmd.AddRootFlags(mockCmd)
-			mockCmd.PersistentPreRun = flags.BindToViper
+			cmd.AddRootFlags(v, mockCmd)
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 
 			replacements := map[string]string{

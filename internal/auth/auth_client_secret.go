@@ -31,7 +31,7 @@ func getAccessTokenByClientSecret(
 ) (string, error) {
 	logutil.GetLogger().Info(
 		"getting access token by client credentials grant",
-		"params", params,
+		"params", sanitized(params),
 	)
 	if params.ClientID == "" {
 		return "", errors.New(i18n.Format(i18n.ClientIDMustBeSpecified))
@@ -85,4 +85,11 @@ func buildClientSecretGrantValues(
 	data.Set(constants.QueryParameterClientID, clientID)
 	data.Set(constants.QueryParameterClientSecret, secret)
 	return data
+}
+
+func sanitized(params GetAccessTokenParams) GetAccessTokenParams {
+	if params.ClientSecret != "" {
+		params.ClientSecret = "********"
+	}
+	return params
 }

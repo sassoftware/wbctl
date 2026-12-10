@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/sassoftware/wbctl/internal/logutil"
+	"github.com/spf13/viper"
 	"github.com/stretchr/testify/require"
 )
 
@@ -88,11 +89,12 @@ func TestUpdateLevel(t *testing.T) {
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
+			v := viper.New()
 			if tc.initial != "" {
-				err := logutil.UpdateLevel(tc.initial)
+				err := logutil.UpdateLevelFunc(v)(tc.initial)
 				require.NoError(t, err)
 			}
-			err := logutil.UpdateLevel(tc.input)
+			err := logutil.UpdateLevelFunc(v)(tc.input)
 			require.NoError(t, err)
 			actual := logutil.GetLevel()
 			require.Equal(t, tc.expected, actual)

@@ -12,11 +12,13 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // Command returns the api Command.
 func Command(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -24,7 +26,7 @@ func Command(
 		Use:    constants.APICommandName,
 		Short:  i18n.Format(i18n.CmdAPIUsage),
 		Args:   cobra.MaximumNArgs(1),
-		RunE:   newAPIFunction(ctx, fsys, _ui),
+		RunE:   newAPIFunction(ctx, v, fsys, _ui),
 		Hidden: true,
 	}
 	flags.AddFilenameFlag(cmd, i18n.Format(i18n.APIRequestBodyType))

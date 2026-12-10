@@ -130,7 +130,6 @@ verbose:         trace
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			home := filepath.Clean("/home/user")
 			if tt.noHome {
 				home = ""
@@ -148,13 +147,14 @@ verbose:         trace
 			}
 
 			stubUI := &stubs.StubUI{}
-			mockCmd := profileshow.Command(context.Background(), fsys, stubUI)
+			v := viper.New()
+			mockCmd := profileshow.Command(context.Background(), v, fsys, stubUI)
 			if tt.args == nil {
 				tt.args = []string{}
 			}
 			mockCmd.SetArgs(tt.args)
-			cmd.AddRootFlags(mockCmd)
-			mockCmd.PersistentPreRun = flags.BindToViper
+			cmd.AddRootFlags(v, mockCmd)
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 
 			replacements := map[string]string{

@@ -28,6 +28,7 @@ import (
 // CreateCommand returns the create workbench Command.
 func CreateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -35,7 +36,7 @@ func CreateCommand(
 		Use:     constants.WorkbenchCommandName,
 		Aliases: []string{constants.WorkbenchesCommandName},
 		Args:    cobra.NoArgs,
-		RunE:    newCreateWorkbenchFunction(ctx, fsys, _ui),
+		RunE:    newCreateWorkbenchFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdCreateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.WorkbenchType)},
@@ -61,6 +62,7 @@ func CreateCommand(
 // UpdateCommand returns the update workbench Command.
 func UpdateCommand(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -68,7 +70,7 @@ func UpdateCommand(
 		Use:     constants.WorkbenchesCommandName,
 		Aliases: []string{constants.WorkbenchCommandName},
 		Args:    cobra.ArbitraryArgs,
-		RunE:    newUpdateWorkbenchFunction(ctx, fsys, _ui),
+		RunE:    newUpdateWorkbenchFunction(ctx, v, fsys, _ui),
 		Short: i18n.Format(
 			i18n.CmdUpdateTypeUsage,
 			i18n.A{constants.I18nArgTypeKey: cmdtypes.Titler.String(constants.WorkbenchType)},
@@ -94,6 +96,7 @@ func UpdateCommand(
 // workbench` command.
 func newCreateWorkbenchFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -101,7 +104,6 @@ func newCreateWorkbenchFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {
@@ -132,6 +134,7 @@ func newCreateWorkbenchFunction(
 // workbench` command.
 func newUpdateWorkbenchFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -139,7 +142,6 @@ func newUpdateWorkbenchFunction(
 		_ *cobra.Command,
 		args []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

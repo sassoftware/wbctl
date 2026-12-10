@@ -11,11 +11,13 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // Command returns the login Command.
 func Command(
 	_ context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -24,7 +26,7 @@ func Command(
 		Short: i18n.Format(i18n.CmdLogoutUsage),
 		Long:  i18n.Format(i18n.CmdLogoutDescription),
 		Args:  cobra.NoArgs,
-		RunE:  newLogoutFunction(fsys, _ui),
+		RunE:  newLogoutFunction(v, fsys, _ui),
 	}
 	return cmd
 }

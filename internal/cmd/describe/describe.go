@@ -89,6 +89,7 @@ var describeFunctions = []types.FunctionMetadata[describeF]{
 // newDescribeFunction creates a new cli.ActionFunc for the describe command.
 func newDescribeFunction(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 	resourceType string,
@@ -113,7 +114,6 @@ func newDescribeFunction(
 			)
 			return errors.New(msg + "\n  " + supportedTypesMsg)
 		}
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		accessToken, csrfToken, err := auth.GetAccessTokens(ctx, v, _ui, fsys)
 		if err != nil {

@@ -16,11 +16,13 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // Command returns the delete Command.
 func Command(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -30,12 +32,13 @@ func Command(
 		Long:  i18n.Format(i18n.CmdDeleteDescription),
 		Args:  cobra.NoArgs,
 	}
-	cmd.AddCommand(getSubcommands(ctx, fsys, _ui)...)
+	cmd.AddCommand(getSubcommands(ctx, v, fsys, _ui)...)
 	return &cmd
 }
 
 func getSubcommands(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) []*cobra.Command {
@@ -44,7 +47,7 @@ func getSubcommands(
 			Use:     constants.JobsCommandName,
 			Aliases: []string{constants.JobCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newDeleteFunction(ctx, fsys, _ui, constants.JobType),
+			RunE:    newDeleteFunction(ctx, v, fsys, _ui, constants.JobType),
 			Short: i18n.Format(
 				i18n.CmdDeleteTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.JobType)},
@@ -58,7 +61,7 @@ func getSubcommands(
 			Use:     constants.JobSubmissionsCommandName,
 			Aliases: []string{constants.JobSubmissionCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newDeleteFunction(ctx, fsys, _ui, constants.JobSubmissionType),
+			RunE:    newDeleteFunction(ctx, v, fsys, _ui, constants.JobSubmissionType),
 			Short: i18n.Format(
 				i18n.CmdDeleteTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.JobSubmissionType)},
@@ -72,7 +75,7 @@ func getSubcommands(
 			Use:     constants.WorkbenchesCommandName,
 			Aliases: []string{constants.WorkbenchCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newDeleteFunction(ctx, fsys, _ui, constants.WorkbenchType),
+			RunE:    newDeleteFunction(ctx, v, fsys, _ui, constants.WorkbenchType),
 			Short: i18n.Format(
 				i18n.CmdDeleteTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.WorkbenchType)},
@@ -90,7 +93,7 @@ func getSubcommands(
 				constants.WorkspacesCommandName,
 			},
 			Args: cobra.ArbitraryArgs,
-			RunE: newDeleteFunction(ctx, fsys, _ui, constants.VolumeType),
+			RunE: newDeleteFunction(ctx, v, fsys, _ui, constants.VolumeType),
 			Short: i18n.Format(
 				i18n.CmdDeleteTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.VolumeType)},
@@ -104,7 +107,7 @@ func getSubcommands(
 			Use:     constants.ImagesCommandName,
 			Aliases: []string{constants.ImageCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newDeleteFunction(ctx, fsys, _ui, constants.ImageType),
+			RunE:    newDeleteFunction(ctx, v, fsys, _ui, constants.ImageType),
 			Short: i18n.Format(
 				i18n.CmdDeleteTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.ImageType)},
@@ -118,7 +121,7 @@ func getSubcommands(
 			Use:     constants.SnapshotsCommandName,
 			Aliases: []string{constants.SnapshotCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newDeleteFunction(ctx, fsys, _ui, constants.SnapshotType),
+			RunE:    newDeleteFunction(ctx, v, fsys, _ui, constants.SnapshotType),
 			Short: i18n.Format(
 				i18n.CmdDeleteTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.SnapshotType)},

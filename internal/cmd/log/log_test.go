@@ -291,7 +291,6 @@ func TestLogCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			srv, hitCounts := stubs.NewStubHTTPServer(t, tt.mockEndpoints)
 			defer srv.Close()
 
@@ -299,10 +298,11 @@ func TestLogCommand(t *testing.T) {
 			if tt.input.endpoint == "" {
 				tt.input.endpoint = srv.URL
 			}
-			mockCmd := cmdlog.Command(context.Background(), afero.NewMemMapFs(), stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := cmdlog.Command(context.Background(), v, afero.NewMemMapFs(), stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getLogArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			replacements := map[string]string{
 				"${PORT}": stubs.Port(t, srv.URL),

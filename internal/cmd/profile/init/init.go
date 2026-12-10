@@ -39,6 +39,7 @@ var otherProfileFlags = []string{
 // profile object in the config file.
 func newInitFunction(
 	_ context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -47,7 +48,6 @@ func newInitFunction(
 		_ []string,
 	) error {
 		logutil.GetLogger().Info("initializing profile")
-		v := viper.GetViper()
 		profileName, profile, err := buildProfile(_ui, v, cmd)
 		if err != nil {
 			return err

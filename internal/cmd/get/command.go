@@ -13,11 +13,13 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // Command returns the get Command.
 func Command(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -27,13 +29,14 @@ func Command(
 		Long:  i18n.Format(i18n.CmdGetDescription),
 		Args:  cobra.NoArgs,
 	}
-	cmd.AddCommand(getSubcommands(ctx, fsys, _ui)...)
+	cmd.AddCommand(getSubcommands(ctx, v, fsys, _ui)...)
 	return &cmd
 }
 
 // nolint: funlen, maintidx
 func getSubcommands(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) []*cobra.Command {
@@ -42,7 +45,7 @@ func getSubcommands(
 			Use:     constants.ApplicationsCommandName,
 			Aliases: []string{constants.ApplicationCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.ApplicationType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.ApplicationType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.ApplicationType)},
@@ -56,7 +59,7 @@ func getSubcommands(
 			Use:     constants.DataplanesCommandName,
 			Aliases: []string{constants.DataplaneCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.DataplaneType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.DataplaneType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.DataplaneType)},
@@ -70,7 +73,7 @@ func getSubcommands(
 			Use:     constants.EventsCommandName,
 			Aliases: []string{constants.EventCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.EventType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.EventType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.EventType)},
@@ -84,7 +87,7 @@ func getSubcommands(
 			Use:     constants.ImagesCommandName,
 			Aliases: []string{constants.ImageCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.ImageType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.ImageType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.ImageType)},
@@ -98,7 +101,7 @@ func getSubcommands(
 			Use:     constants.ImageBuildsCommandName,
 			Aliases: []string{constants.ImageBuildCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.ImageBuildType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.ImageBuildType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.ImageBuildType)},
@@ -112,7 +115,7 @@ func getSubcommands(
 			Use:     constants.InitializersCommandName,
 			Aliases: []string{constants.InitializerCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.InitializerType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.InitializerType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.InitializerType)},
@@ -126,7 +129,7 @@ func getSubcommands(
 			Use:     constants.JobsCommandName,
 			Aliases: []string{constants.JobCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.JobType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.JobType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.JobType)},
@@ -140,7 +143,7 @@ func getSubcommands(
 			Use:     constants.JobSubmissionsCommandName,
 			Aliases: []string{constants.JobSubmissionCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.JobSubmissionType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.JobSubmissionType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.JobSubmissionType)},
@@ -154,7 +157,7 @@ func getSubcommands(
 			Use:     constants.NodepoolsCommandName,
 			Aliases: []string{constants.NodepoolCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.NodepoolType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.NodepoolType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.NodepoolType)},
@@ -168,7 +171,7 @@ func getSubcommands(
 			Use:     constants.PingsCommandName,
 			Aliases: []string{constants.PingCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.PingType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.PingType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.PingType)},
@@ -182,7 +185,7 @@ func getSubcommands(
 			Use:     constants.ServicesCommandName,
 			Aliases: []string{constants.ServiceCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.ServiceType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.ServiceType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.ServiceType)},
@@ -196,7 +199,7 @@ func getSubcommands(
 			Use:     constants.SnapshotsCommandName,
 			Aliases: []string{constants.SnapshotCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.SnapshotType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.SnapshotType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.SnapshotType)},
@@ -210,7 +213,7 @@ func getSubcommands(
 			Use:     constants.StorageclassesCommandName,
 			Aliases: []string{constants.StorageclassCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.StorageclassType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.StorageclassType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.StorageclassType)},
@@ -224,7 +227,7 @@ func getSubcommands(
 			Use:     constants.UsersCommandName,
 			Aliases: []string{constants.UserCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.UserType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.UserType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.UserType)},
@@ -238,7 +241,7 @@ func getSubcommands(
 			Use:     constants.WorkbenchesCommandName,
 			Aliases: []string{constants.WorkbenchCommandName},
 			Args:    cobra.ArbitraryArgs,
-			RunE:    newGetFunction(ctx, fsys, _ui, constants.WorkbenchType),
+			RunE:    newGetFunction(ctx, v, fsys, _ui, constants.WorkbenchType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.WorkbenchType)},
@@ -256,7 +259,7 @@ func getSubcommands(
 				constants.WorkspaceConflictsCommandName,
 			},
 			Args: cobra.ArbitraryArgs,
-			RunE: newGetFunction(ctx, fsys, _ui, constants.VolumeConflictType),
+			RunE: newGetFunction(ctx, v, fsys, _ui, constants.VolumeConflictType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.VolumeConflictType)},
@@ -274,7 +277,7 @@ func getSubcommands(
 				constants.WorkspacesCommandName,
 			},
 			Args: cobra.ArbitraryArgs,
-			RunE: newGetFunction(ctx, fsys, _ui, constants.VolumeType),
+			RunE: newGetFunction(ctx, v, fsys, _ui, constants.VolumeType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.VolumeType)},
@@ -290,7 +293,7 @@ func getSubcommands(
 				constants.ClientCredentialCommandName,
 			},
 			Args: cobra.ArbitraryArgs,
-			RunE: newGetFunction(ctx, fsys, _ui, constants.ClientCredentialType),
+			RunE: newGetFunction(ctx, v, fsys, _ui, constants.ClientCredentialType),
 			Short: i18n.Format(
 				i18n.CmdGetTypeUsage,
 				i18n.A{constants.I18nArgTypeKey: types.Titler.String(constants.ClientCredentialType)},

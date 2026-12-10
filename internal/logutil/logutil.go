@@ -30,21 +30,23 @@ var _logger = slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{
 	Level: &_levelVar,
 }))
 
-// UpdateLevel updates the logging level based on the provided string. It is
-// used as a callback in pflags BoolFuncP which is why it returns an error even
-// though the returned value is always nil.
-func UpdateLevel(level string) error {
-	switch level {
-	case "true":
-		incrementLevel()
-	case "false":
-		_levelVar.Set(LevelSilent)
-	default:
-		setLevel(level)
+// UpdateLevelFunc returns a function that updates the logging level based on
+// the provided string. It is used as a callback in pflags BoolFuncP which is
+// why it returns an error even though the returned value is always nil.
+func UpdateLevelFunc(v *viper.Viper) func(level string) error {
+	return func(level string) error {
+		switch level {
+		case "true":
+			incrementLevel()
+		case "false":
+			_levelVar.Set(LevelSilent)
+		default:
+			setLevel(level)
+		}
+		v.Set(constants.VerboseFlag, _levelVar.Level())
+		// Return an error to satisfy pflag interface requirement.
+		return nil
 	}
-	viper.Set(constants.VerboseFlag, _levelVar.Level())
-	// Return an error to satisfy pflag interface requirement.
-	return nil
 }
 
 // GetLevel returns the current logging level.

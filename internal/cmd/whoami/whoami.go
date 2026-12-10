@@ -31,6 +31,7 @@ import (
 // currently logged in user.
 func newWhoamiFunction(
 	_ context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) cmdtypes.ActionFunc {
@@ -38,7 +39,6 @@ func newWhoamiFunction(
 		_ *cobra.Command,
 		_ []string,
 	) error {
-		v := viper.GetViper()
 		endpoint := v.GetString(constants.EndpointFlag)
 		idtoken := auth.GetCachedIdentityToken(
 			fsys,

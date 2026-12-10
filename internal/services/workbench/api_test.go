@@ -45,6 +45,7 @@ const (
   "paths": {
     "/z": { "get": { "summary": "  Get Z  " } },
     "/a": { "get": { "summary": "  Read A  " }, "post": { "summary": " Create A " } },
+    "/b": { "put": { "summary": "  Update B  " }, "delete": { "summary": " Delete B " } },
     "/m": { "post": { "summary": "" } }
   }
 }
@@ -52,6 +53,7 @@ const (
 
 	expectedSortedPathsTable = "PATH\tVERB\tDESCRIPTION\n" +
 		"/a\tGET, POST\tRead A, Create A\n" +
+		"/b\tPUT, DELETE\tUpdate B, Delete B\n" +
 		"/m\tPOST\t\n" +
 		"/z\tGET\tGet Z"
 )

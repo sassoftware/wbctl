@@ -61,6 +61,22 @@ const (
       "uri": "/auth0Admin/users",
       "type": "application/vnd.sas.collection",
       "responseType": "application/vnd.sas.collection"
+    },
+	{
+      "method": "PUT",
+      "rel": "upsertDefaultUserM2MClient",
+      "href": "/auth0Admin/userM2MClients/@myDefaultM2MClient",
+      "uri": "/auth0Admin/userM2MClients/@myDefaultM2MClient",
+      "type": "application/vnd.sas.auth0admin.user.m2m.client+json",
+      "responseType": "application/vnd.sas.auth0admin.user.m2m.client+json"
+    },
+	{
+      "method": "DELETE",
+      "rel": "deleteDefaultUserM2MClient",
+      "href": "/auth0Admin/userM2MClients/@myDefaultM2MClient",
+      "uri": "/auth0Admin/userM2MClients/@myDefaultM2MClient",
+      "type": "application/vnd.sas.auth0admin.user.m2m.client+json",
+      "responseType": "application/vnd.sas.auth0admin.user.m2m.client+json"
     }
   ]
 }
@@ -68,6 +84,7 @@ const (
 
 	expectedAPITable = "PATH\tVERB\tDESCRIPTION\n" +
 		"/a\tGET, POST\tGet A, Create A\n" +
+		"/auth0Admin/userM2MClients/@myDefaultM2MClient\tPUT, DELETE\t\n" +
 		"/auth0Admin/users\tGET, POST\t\n" +
 		"/z\tGET\tGet Z"
 
@@ -81,6 +98,10 @@ const (
             "post": {
                 "summary": "Create A"
             }
+        },
+        "/auth0Admin/userM2MClients/@myDefaultM2MClient": {
+            "put": {},
+            "delete": {}
         },
         "/auth0Admin/users": {
             "get": {},
@@ -233,11 +254,47 @@ func TestAPICommand(t *testing.T) {
 			},
 		},
 		{
+			name: "api PUT with data body",
+			input: apiInput{
+				apiArg: "/submit",
+				method: http.MethodPut, data: `{"name":"alpha"}`,
+				organization: "org-1",
+			},
+			mockEndpoints: getAPIEndpoints([]apiEndpointsConfig{
+				{
+					expectedMethod: http.MethodPut,
+					expectedURL:    postgrest.Endpoint(constants.WorkbenchEndpointSubmit),
+					expectedBody:   `{"name":"alpha"}`,
+					responseBody:   apiExpectedDisplayPostWithData,
+				},
+			}),
+			expected: apiExpected{
+				displays: []string{stubs.ExpectedDeviceAuthDisplay, apiExpectedDisplayPostWithData},
+			},
+		},
+		{
+			name: "api Delete",
+			input: apiInput{
+				apiArg:       "/submit",
+				method:       http.MethodDelete,
+				organization: "org-1",
+			},
+			mockEndpoints: getAPIEndpoints([]apiEndpointsConfig{
+				{
+					expectedMethod: http.MethodDelete,
+					expectedURL:    postgrest.Endpoint(constants.WorkbenchEndpointSubmit),
+				},
+			}),
+			expected: apiExpected{
+				displays: []string{stubs.ExpectedDeviceAuthDisplay},
+			},
+		},
+		{
 			name:          "unsupported method returns exit error",
-			input:         apiInput{apiArg: apiArgCustom, method: http.MethodPut, organization: "org-1"},
+			input:         apiInput{apiArg: apiArgCustom, method: http.MethodOptions, organization: "org-1"},
 			mockEndpoints: stubs.GetStubAuthEndpoints(), // just the auth endpoints
 			expected: apiExpected{
-				err:      "unsupported method: PUT",
+				err:      "unsupported method: OPTIONS",
 				displays: []string{stubs.ExpectedDeviceAuthDisplay},
 			},
 		},
@@ -345,7 +402,6 @@ func TestAPICommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			defer viper.Reset()
 			stubUI := &stubs.StubUI{}
 
 			var srv *httptest.Server
@@ -362,10 +418,11 @@ func TestAPICommand(t *testing.T) {
 				tt.input.filename = tmpfile
 			}
 
-			mockCmd := cmdapi.Command(context.Background(), fsys, stubUI)
-			cmd.AddRootFlags(mockCmd)
+			v := viper.New()
+			mockCmd := cmdapi.Command(context.Background(), v, fsys, stubUI)
+			cmd.AddRootFlags(v, mockCmd)
 			mockCmd.SetArgs(getAPIArgs(tt))
-			mockCmd.PersistentPreRun = flags.BindToViper
+			mockCmd.PersistentPreRun = flags.BindToViperPreRun(v)
 			err := mockCmd.Execute()
 			var replacements map[string]string
 			if srv != nil {

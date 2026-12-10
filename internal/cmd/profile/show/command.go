@@ -12,6 +12,7 @@ import (
 	"github.com/sassoftware/wbctl/internal/ui"
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // Command returns the profile init Command. The flags it reads (auth-mode,
@@ -20,6 +21,7 @@ import (
 // inherited from the parent app.
 func Command(
 	ctx context.Context,
+	v *viper.Viper,
 	fsys afero.Fs,
 	_ui ui.UI,
 ) *cobra.Command {
@@ -28,7 +30,7 @@ func Command(
 		Short: i18n.Format(i18n.CmdProfileShowUsage),
 		Long:  i18n.Format(i18n.CmdProfileShowDescription),
 		Args:  cobra.NoArgs,
-		RunE:  newShowFunction(ctx, fsys, _ui),
+		RunE:  newShowFunction(ctx, v, fsys, _ui),
 	}
 	flags.AddOutputFlag(cmd)
 	return cmd
