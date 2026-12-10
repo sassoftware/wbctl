@@ -69,7 +69,7 @@ func getVerbs(desc spec.PathItem) string {
 	if desc.Put != nil {
 		verbs = append(verbs, "PUT")
 	}
-	if desc.Put != nil {
+	if desc.Delete != nil {
 		verbs = append(verbs, "DELETE")
 	}
 	return strings.Join(verbs, ", ")
