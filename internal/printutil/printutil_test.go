@@ -14,6 +14,7 @@ import (
 
 	snapshot1 "github.com/kubernetes-csi/external-snapshotter/client/v8/apis/volumesnapshot/v1"
 	"github.com/sassoftware/sas-ggdk/pkg/pointer"
+	"github.com/sassoftware/wbctl/internal/i18n"
 	"github.com/sassoftware/wbctl/internal/printutil"
 	"github.com/sassoftware/wbctl/internal/timeutil"
 	"github.com/sassoftware/wbctl/internal/types"
@@ -893,6 +894,23 @@ func TestAppendUserDetails(t *testing.T) {
 			require.Equal(t, testCase.expected, sb.String())
 		})
 	}
+}
+
+func TestAppendUserDetailsUsesTranslatedLabels(t *testing.T) {
+	bundle := i18n.Bundle()
+	original, ok := bundle.Get(i18n.DescribeLabelUsername)
+	require.True(t, ok)
+	_, _, err := bundle.Set(i18n.DescribeLabelUsername, "Nom d'utilisateur %d")
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		_, _, err := bundle.Set(i18n.DescribeLabelUsername, original)
+		require.NoError(t, err)
+	})
+
+	var sb strings.Builder
+	printutil.AppendUserDetails(&sb, types.Auth0User{Name: "testuser"})
+	require.Contains(t, sb.String(), "Nom d'utilisateur %d:")
+	require.Contains(t, sb.String(), "testuser")
 }
 
 func TestAppendWorkspaceDetails(t *testing.T) {
