@@ -112,42 +112,11 @@ func AppendContainerStatuses(
 				)
 			}
 		})
-		if status.Resources != nil && len(status.Resources.Limits) > 0 {
-			AppendTabbedString(w, func(w io.Writer) {
-				_, _ = fmt.Fprintf(w, "      %s:\n", i18n.Format(i18n.DescribeLabelLimits))
-				writeIfNotEmptyf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelCPU), status.Resources.Limits.Cpu().String())
-				writeIfNotEmptyf(
-					w,
-					"        %s:\t%s\n",
-					i18n.Format(i18n.DescribeLabelMemory),
-					status.Resources.Limits.Memory().String(),
-				)
-			})
+		if status.Resources != nil {
+			appendContainerResources(w, i18n.DescribeLabelLimits, status.Resources.Limits)
+			appendContainerResources(w, i18n.DescribeLabelRequests, status.Resources.Requests)
 		}
-		if status.Resources != nil && len(status.Resources.Requests) > 0 {
-			AppendTabbedString(w, func(w io.Writer) {
-				_, _ = fmt.Fprintf(w, "      %s:\n", i18n.Format(i18n.DescribeLabelRequests))
-				writeIfNotEmptyf(
-					w,
-					"        %s:\t%s\n",
-					i18n.Format(i18n.DescribeLabelCPU),
-					status.Resources.Requests.Cpu().String(),
-				)
-				writeIfNotEmptyf(
-					w,
-					"        %s:\t%s\n",
-					i18n.Format(i18n.DescribeLabelMemory),
-					status.Resources.Requests.Memory().String(),
-				)
-			})
-		}
-		if len(status.AllocatedResources) > 0 {
-			AppendTabbedString(w, func(w io.Writer) {
-				_, _ = fmt.Fprintf(w, "      %s:\n", i18n.Format(i18n.DescribeLabelAllocated))
-				writeIfNotEmptyf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelCPU), status.AllocatedResources.Cpu())
-				writeIfNotEmptyf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelMemory), status.AllocatedResources.Memory())
-			})
-		}
+		appendContainerResources(w, i18n.DescribeLabelAllocated, status.AllocatedResources)
 		if len(status.VolumeMounts) > 0 {
 			_, _ = fmt.Fprintf(w, "      %s:\n", i18n.Format(i18n.DescribeLabelVolumeMounts))
 			mounts := []string{}
@@ -264,7 +233,7 @@ func AppendImageDetails(
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelControllerID), resource.ControllerID)
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
 		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelDescription), resource.Description)
-		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
+		writeCreatedBy(w, resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(
 			w,
 			"%s:\t%s\n",
@@ -297,7 +266,7 @@ func AppendJobDetails(
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelID), resource.ID)
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
 		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelDescription), resource.Description)
-		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
+		writeCreatedBy(w, resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(
 			w,
 			"%s:\t%s\n",
@@ -346,7 +315,7 @@ func AppendJobSubmissionDetails(
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelJobID), resource.JobID)
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelURL), resource.URL)
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelLogURL), resource.LogURL)
-		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
+		writeCreatedBy(w, resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(
 			w,
 			"%s:\t%s\n",
@@ -548,7 +517,7 @@ func AppendSnapshotDetails(
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelControllerID), resource.ControllerID)
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelDescription), resource.Description)
-		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
+		writeCreatedBy(w, resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(w,
 			"%s:\t%s\n",
 			i18n.Format(i18n.DescribeLabelCreatedAt),
@@ -686,7 +655,7 @@ func AppendWorkbenchDetails(
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelControllerID), resource.ControllerID)
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelURL), resource.URL)
-		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
+		writeCreatedBy(w, resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(
 			w,
 			"%s:\t%s\n",
@@ -719,7 +688,7 @@ func AppendWorkspaceDetails(
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelName), resource.Name)
 		writeIfNotEmptyf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelDescription), resource.Description)
 		_, _ = fmt.Fprintf(w, "%s:\t%s\n", i18n.Format(i18n.DescribeLabelStorageType), resource.StorageType)
-		_, _ = fmt.Fprintf(w, "Created By:\t%s (%s)\n", resource.Username, resource.Email)
+		writeCreatedBy(w, resource.Username, resource.Email)
 		_, _ = fmt.Fprintf(
 			w,
 			"%s:\t%s\n",
@@ -803,6 +772,17 @@ func TimePtrToStringWithAge(t *time.Time) string {
 	return fmt.Sprintf("%s (%s ago)", t.UTC().Format(time.RFC3339), timeutil.Since(t))
 }
 
+func appendContainerResources(w io.Writer, heading string, resources corev1.ResourceList) {
+	if len(resources) == 0 {
+		return
+	}
+	AppendTabbedString(w, func(w io.Writer) {
+		_, _ = fmt.Fprintf(w, "      %s:\n", i18n.Format(heading))
+		_, _ = fmt.Fprintf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelCPU), resources.Cpu().String())
+		_, _ = fmt.Fprintf(w, "        %s:\t%s\n", i18n.Format(i18n.DescribeLabelMemory), resources.Memory().String())
+	})
+}
+
 func formatIPs(
 	podIP string,
 	podIPs []corev1.PodIP,
@@ -868,6 +848,10 @@ func specAsString(v map[string]interface{}) string {
 		return fmt.Sprintf("<error: %v>", err)
 	}
 	return strings.TrimSpace(r)
+}
+
+func writeCreatedBy(w io.Writer, username, email string) {
+	_, _ = fmt.Fprintf(w, "%s:\t%s (%s)\n", i18n.Format(i18n.DescribeLabelCreatedBy), username, email)
 }
 
 // writeIfNotEmptyf writes the given label and value to the given io.Writer

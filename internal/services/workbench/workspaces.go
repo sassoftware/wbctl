@@ -193,7 +193,11 @@ func DescribeWorkspaces(_ui ui.UI, resources types.Workspaces) error {
 		}
 		printutil.AppendWorkspaceDetails(&tabbedString, resource)
 		printutil.AppendStorageSpecDetails(&tabbedString, resource.StorageSpec, "")
-		printutil.AppendServiceRequestDetails(&tabbedString, i18n.Format(i18n.DescribeLabelInitializers), resource.Initializers)
+		printutil.AppendServiceRequestDetails(
+			&tabbedString,
+			i18n.Format(i18n.DescribeLabelInitializers),
+			resource.Initializers,
+		)
 		printutil.AppendPropertiesDetails(&tabbedString, resource.Properties)
 		printutil.AppendPodStatusDetails(&tabbedString, resource.PodStatus)
 	}

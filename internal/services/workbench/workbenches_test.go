@@ -998,6 +998,41 @@ func TestDescribeWorkbenches(t *testing.T) {
 	}
 }
 
+func TestDescribeWorkbenchesUsesMessageBundle(t *testing.T) {
+	bundle := i18n.Bundle()
+	for key, translation := range map[string]string{
+		i18n.DescribeLabelCreatedBy: "Auteur de cette ressource %",
+		i18n.DescribeLabelServices:  "Prestations",
+		i18n.DescribePodHeading:     "{name} (pod)",
+	} {
+		original, ok := bundle.Get(key)
+		require.True(t, ok, "missing bundle key %s", key)
+		_, _, err := bundle.Set(key, translation)
+		require.NoError(t, err)
+		t.Cleanup(func() {
+			_, _, err := bundle.Set(key, original)
+			require.NoError(t, err)
+		})
+	}
+
+	resources := types.Workbenches{{
+		Name:      "workbench-1",
+		Username:  "alice",
+		Email:     "alice@example.com",
+		Services:  []types.ServiceRequest{{ID: "service-1"}},
+		PodStatus: []types.ExecuteableResourceStatus{{Name: "pod-1"}},
+	}}
+	stubUI := &stubs.StubUI{}
+	require.NoError(t, workbench.DescribeWorkbenches(stubUI, resources))
+	require.Len(t, stubUI.Displays, 1)
+	output := stubUI.Displays[0]
+	require.Contains(t, output, "\nAuteur de cette ressource %:   alice (alice@example.com)\n")
+	require.Contains(t, output, "\nName:                          workbench-1\n")
+	require.NotContains(t, output, "\nMessage:")
+	require.Contains(t, output, "\nPrestations:\n")
+	require.Contains(t, output, "\npod-1 (pod):\n")
+}
+
 func getWorkbenchesDeleteEndpoints(
 	expectedQuery string,
 	resolveResponseBody string,
